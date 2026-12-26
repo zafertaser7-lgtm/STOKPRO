@@ -1,0 +1,600 @@
+﻿@model List<StokSiparisYonetim.Api.Models.Kategori>
+
+@{
+    ViewData["Title"] = "Kategori Yönetimi";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Kategori Yönetimi</h2>
+        <p>Ürünlerinizi kategorilere ayırın ve kategori kayıtlarınızı yönetin.</p>
+    </div>
+
+    <button type="button"
+            id="yeniKategoriButonu"
+            class="urun-yeni-buton">
+        <span>+</span> Yeni Kategori
+    </button>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-basarili">
+        @TempData["BasariMesaji"]
+    </div>
+}
+
+@if (TempData["HataMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-hata">
+        @TempData["HataMesaji"]
+    </div>
+}
+
+<div class="liste-karti">
+
+    <form asp-controller="KategoriYonetim"
+          asp-action="Index"
+          method="get"
+          class="arama-formu">
+
+        <input type="text"
+               name="arama"
+               value="@ViewBag.Arama"
+               placeholder="Kategori adı ara..." />
+
+        <button type="submit">Ara</button>
+
+        <a asp-controller="KategoriYonetim"
+           asp-action="Index"
+           class="temizle-buton">
+            Temizle
+        </a>
+    </form>
+
+    <div class="tablo-alani">
+
+        <table class="urun-yonetim-tablosu">
+            <thead>
+                <tr>
+                    <th>Kategori No</th>
+                    <th>Kategori Adı</th>
+                    <th>Ürün Sayısı</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var kategori in Model)
+                    {
+                        <tr>
+                            <td>#@kategori.Id</td>
+
+                            <td>
+                                <strong>@kategori.KategoriAdi</strong>
+                            </td>
+
+                            <td>
+                                <span class="stok-etiketi @(kategori.Urunler.Count > 0 ? "stok-normal" : "stok-az")">
+                                    @kategori.Urunler.Count ürün
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="urun-duzenle-buton"
+                                        data-kategori-duzenle
+                                        data-id="@kategori.Id"
+                                        data-kategori-adi="@kategori.KategoriAdi"
+                                        data-urun-sayisi="@kategori.Urunler.Count">
+                                    Düzenle
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="bos-kayit">
+                            Henüz kategori kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="liste-alt">
+        Toplam <strong>@(Model?.Count ?? 0)</strong> kategori listeleniyor.
+    </div>
+
+</div>
+
+
+<!-- KATEGORİ EKLEME / DÜZENLEME PANELİ -->
+
+<div id="kategoriPanelArkaplan"
+     class="urun-panel-arkaplan"
+     hidden>
+
+    <aside id="kategoriPanel"
+           class="urun-panel"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="kategoriPanelBaslik"
+           tabindex="-1">
+
+        <div class="urun-panel-baslik">
+
+            <div>
+                <span class="urun-panel-kucuk-baslik">
+                    STOKPRO / KATEGORİ YÖNETİMİ
+                </span>
+
+                <h2 id="kategoriPanelBaslik">Yeni Kategori</h2>
+
+                <p id="kategoriPanelAciklama">
+                    Yeni bir ürün kategorisi oluşturun.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="urun-panel-kapat"
+                    data-kategori-panel-kapat
+                    aria-label="Paneli kapat">
+                ×
+            </button>
+
+        </div>
+
+        <form id="urunForm"
+              method="post"
+              action="@Url.Action("Create", "KategoriYonetim")"
+              data-create-url="@Url.Action("Create", "KategoriYonetim")"
+              data-edit-url-template="@Url.Action("Edit", "KategoriYonetim", new { id = "__id__" })"
+              data-delete-url="@Url.Action("Delete", "KategoriYonetim")">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   id="kategoriId"
+                   name="Id"
+                   value="0" />
+
+            <div class="urun-panel-icerik">
+
+                <div id="kategoriGenelHata"
+                     class="urun-bildirim urun-bildirim-hata"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <div id="kategoriUrunBilgisi"
+                     class="urun-bildirim urun-bildirim-hata"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="urun-form-alani">
+
+                    <div class="urun-form-grup">
+
+                        <label for="kategoriAdi">Kategori Adı</label>
+
+                        <input type="text"
+                               id="kategoriAdi"
+                               name="KategoriAdi"
+                               maxlength="100"
+                               required
+                               placeholder="Örnek: Elektronik" />
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="KategoriAdi">
+                        </span>
+
+                        <span style="color:#94a3b8; font-size:11px;">
+                            Kategori adını kısa ve açıklayıcı giriniz.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="urun-panel-alt">
+
+                <button type="button"
+                        id="kategoriSilButonu"
+                        class="urun-sil-buton"
+                        hidden>
+                    Sil
+                </button>
+
+                <div class="urun-panel-alt-sag">
+
+                    <button type="button"
+                            class="urun-vazgec-buton"
+                            data-kategori-panel-kapat>
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            id="kategoriKaydetButonu"
+                            class="urun-kaydet-buton">
+                        Kategoriyi Kaydet
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </aside>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+        (() => {
+            const arkaplan = document.getElementById("kategoriPanelArkaplan");
+            const panel = document.getElementById("kategoriPanel");
+            const form = document.getElementById("urunForm");
+
+            const baslik = document.getElementById("kategoriPanelBaslik");
+            const aciklama = document.getElementById("kategoriPanelAciklama");
+
+            const genelHata = document.getElementById("kategoriGenelHata");
+            const urunBilgisi = document.getElementById("kategoriUrunBilgisi");
+
+            const silButonu = document.getElementById("kategoriSilButonu");
+            const kaydetButonu = document.getElementById("kategoriKaydetButonu");
+
+            const kategoriAdi = document.getElementById("kategoriAdi");
+
+            let oncekiOdak = null;
+            let formDegisti = false;
+            let duzenlemeModu = false;
+
+            function alanlariTemizle() {
+                kategoriAdi.classList.remove("urun-alan-hatali");
+
+                const hata = document.querySelector(
+                    '[data-error-for="KategoriAdi"]'
+                );
+
+                hata.textContent = "";
+
+                genelHata.textContent = "";
+                genelHata.hidden = true;
+            }
+
+            function genelHataGoster(mesaj) {
+                genelHata.textContent = mesaj;
+                genelHata.hidden = false;
+            }
+
+            function paneliAc(mod, dugme = null) {
+                oncekiOdak = dugme || document.activeElement;
+
+                form.reset();
+                alanlariTemizle();
+
+                document.getElementById("kategoriId").value = "0";
+
+                form.action = form.dataset.createUrl;
+
+                baslik.textContent = "Yeni Kategori";
+                aciklama.textContent =
+                    "Yeni bir ürün kategorisi oluşturun.";
+
+                kaydetButonu.textContent = "Kategoriyi Kaydet";
+
+                silButonu.hidden = true;
+                silButonu.disabled = false;
+
+                urunBilgisi.hidden = true;
+                urunBilgisi.textContent = "";
+
+                duzenlemeModu = false;
+
+                if (mod === "duzenle") {
+                    const id = dugme.dataset.id;
+                    const urunSayisi = Number(
+                        dugme.dataset.urunSayisi || 0
+                    );
+
+                    document.getElementById("kategoriId").value = id;
+                    kategoriAdi.value = dugme.dataset.kategoriAdi;
+
+                    form.action = form.dataset.editUrlTemplate.replace(
+                        "__id__",
+                        encodeURIComponent(id)
+                    );
+
+                    baslik.textContent = "Kategoriyi Düzenle";
+                    aciklama.textContent =
+                        "Kategori adını buradan güncelleyebilirsiniz.";
+
+                    kaydetButonu.textContent = "Değişiklikleri Kaydet";
+
+                    silButonu.hidden = false;
+
+                    duzenlemeModu = true;
+
+                    if (urunSayisi > 0) {
+                        urunBilgisi.textContent =
+                            `Bu kategoriye bağlı ${urunSayisi} ürün bulunuyor. Ürünler bağlı olduğu sürece kategori silinemez.`;
+
+                        urunBilgisi.hidden = false;
+                        silButonu.disabled = true;
+
+                        silButonu.title =
+                            "Önce kategoriye bağlı ürünleri başka kategoriye taşımalısınız.";
+                    }
+                }
+
+                formDegisti = false;
+
+                arkaplan.hidden = false;
+                document.body.classList.add("urun-panel-acik");
+
+                kategoriAdi.focus();
+            }
+
+            function paneliKapat() {
+                if (formDegisti) {
+                    const onay = confirm(
+                        "Kaydedilmemiş değişiklikleriniz var. Paneli kapatmak istiyor musunuz?"
+                    );
+
+                    if (!onay) {
+                        return;
+                    }
+                }
+
+                arkaplan.hidden = true;
+                document.body.classList.remove("urun-panel-acik");
+
+                formDegisti = false;
+
+                if (oncekiOdak && oncekiOdak.isConnected) {
+                    oncekiOdak.focus();
+                }
+            }
+
+            function hatalariGoster(hatalar) {
+                alanlariTemizle();
+
+                if (!hatalar) {
+                    return;
+                }
+
+                Object.entries(hatalar).forEach(([alanAdi, mesajlar]) => {
+                    const alanHata = document.querySelector(
+                        `[data-error-for="${alanAdi}"]`
+                    );
+
+                    const alan = form.elements.namedItem(alanAdi);
+
+                    if (alanHata) {
+                        alanHata.textContent = mesajlar.join(" ");
+                    }
+                    else {
+                        genelHataGoster(mesajlar.join(" "));
+                    }
+
+                    if (alan) {
+                        alan.classList.add("urun-alan-hatali");
+                    }
+                });
+            }
+
+            async function cevabiOku(yanit) {
+                const metin = await yanit.text();
+
+                try {
+                    return JSON.parse(metin);
+                }
+                catch {
+                    return {
+                        mesaj: "Sunucudan beklenmeyen bir cevap alındı."
+                    };
+                }
+            }
+
+            // Yeni kategori
+            document.getElementById("yeniKategoriButonu")
+                .addEventListener("click", function () {
+                    paneliAc("yeni", this);
+                });
+
+            // Kategori düzenleme
+            document.querySelectorAll("[data-kategori-duzenle]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", function () {
+                        paneliAc("duzenle", this);
+                    });
+                });
+
+            // Panel kapatma
+            document.querySelectorAll("[data-kategori-panel-kapat]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", paneliKapat);
+                });
+
+            arkaplan.addEventListener("click", function (olay) {
+                if (olay.target === arkaplan) {
+                    paneliKapat();
+                }
+            });
+
+            form.addEventListener("input", () => {
+                formDegisti = true;
+            });
+
+            form.addEventListener("change", () => {
+                formDegisti = true;
+            });
+
+            // Kategori kaydetme ve güncelleme
+            form.addEventListener("submit", async function (olay) {
+                olay.preventDefault();
+
+                alanlariTemizle();
+
+                if (!form.reportValidity()) {
+                    return;
+                }
+
+                kaydetButonu.disabled = true;
+                kaydetButonu.textContent = "Kaydediliyor...";
+
+                try {
+                    const yanit = await fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        if (sonuc.hatalar) {
+                            hatalariGoster(sonuc.hatalar);
+                        }
+                        else {
+                            genelHataGoster(
+                                sonuc.mesaj || "Kategori kaydedilemedi."
+                            );
+                        }
+
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch (hata) {
+                    genelHataGoster(
+                        "Sunucuya ulaşılamadı. Lütfen tekrar deneyiniz."
+                    );
+                }
+                finally {
+                    kaydetButonu.disabled = false;
+
+                    kaydetButonu.textContent = duzenlemeModu
+                        ? "Değişiklikleri Kaydet"
+                        : "Kategoriyi Kaydet";
+                }
+            });
+
+            // Kategori silme
+            silButonu.addEventListener("click", async function () {
+                if (!duzenlemeModu || silButonu.disabled) {
+                    return;
+                }
+
+                const id = document.getElementById("kategoriId").value;
+                const ad = kategoriAdi.value;
+
+                const onay = confirm(
+                    `"${ad}" kategorisini silmek istediğinize emin misiniz?`
+                );
+
+                if (!onay) {
+                    return;
+                }
+
+                silButonu.disabled = true;
+                silButonu.textContent = "Siliniyor...";
+
+                try {
+                    const formVerisi = new FormData();
+
+                    formVerisi.append("id", id);
+
+                    formVerisi.append(
+                        "__RequestVerificationToken",
+                        form.querySelector(
+                            'input[name="__RequestVerificationToken"]'
+                        ).value
+                    );
+
+                    const yanit = await fetch(form.dataset.deleteUrl, {
+                        method: "POST",
+                        body: formVerisi,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        genelHataGoster(
+                            sonuc.mesaj || "Kategori silinemedi."
+                        );
+
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch (hata) {
+                    genelHataGoster(
+                        "Silme işlemi sırasında sunucuya ulaşılamadı."
+                    );
+                }
+                finally {
+                    silButonu.disabled = false;
+                    silButonu.textContent = "Sil";
+                }
+            });
+
+            // ESC tuşu ve klavye odağı
+            panel.addEventListener("keydown", function (olay) {
+                if (olay.key === "Escape") {
+                    paneliKapat();
+                    return;
+                }
+
+                if (olay.key !== "Tab") {
+                    return;
+                }
+
+                const odaklanabilirler = panel.querySelectorAll(
+                    'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+                );
+
+                if (odaklanabilirler.length === 0) {
+                    return;
+                }
+
+                const ilk = odaklanabilirler[0];
+                const son = odaklanabilirler[odaklanabilirler.length - 1];
+
+                if (olay.shiftKey && document.activeElement === ilk) {
+                    olay.preventDefault();
+                    son.focus();
+                }
+                else if (!olay.shiftKey && document.activeElement === son) {
+                    olay.preventDefault();
+                    ilk.focus();
+                }
+            });
+
+        })();
+    </script>
+
+}

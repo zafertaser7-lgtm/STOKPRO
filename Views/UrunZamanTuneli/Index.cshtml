@@ -1,0 +1,224 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.UrunZamanTuneliViewModel
+@{
+    ViewData["Title"] = "Ürün Zaman Tüneli";
+}
+
+<style>
+    .timeline-page {
+        padding: 12px 0 30px;
+        color: #172033
+    }
+
+    .timeline-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 24px
+    }
+
+        .timeline-head h2 {
+            font-size: 24px;
+            margin: 0 0 5px;
+            font-weight: 750
+        }
+
+        .timeline-head p {
+            margin: 0;
+            color: #8791a3;
+            font-size: 13px
+        }
+
+    .timeline-stock {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        padding: 16px 20px;
+        border-radius: 12px
+    }
+
+        .timeline-stock small {
+            display: block;
+            color: #8791a3
+        }
+
+        .timeline-stock strong {
+            font-size: 23px
+        }
+
+    .timeline {
+        position: relative;
+        max-width: 850px;
+        margin: 0 auto
+    }
+
+        .timeline:before {
+            content: "";
+            position: absolute;
+            left: 18px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #e7edf5
+        }
+
+    .timeline-item {
+        position: relative;
+        padding: 0 0 22px 54px
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: 8px;
+        top: 4px;
+        width: 22px;
+        height: 22px;
+        border: 5px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px #dce5f1;
+        background: #3478df
+    }
+
+        .timeline-dot.giris {
+            background: #20a36b;
+            box-shadow: 0 0 0 2px #d4f0e3
+        }
+
+        .timeline-dot.cikis {
+            background: #df6659;
+            box-shadow: 0 0 0 2px #f6dfdc
+        }
+
+    .timeline-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        padding: 16px 18px
+    }
+
+    .timeline-card-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 10px
+    }
+
+        .timeline-card-head strong {
+            font-size: 13px;
+            color: #26344c
+        }
+
+        .timeline-card-head time {
+            font-size: 11px;
+            color: #98a2b2
+        }
+
+    .timeline-meta {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        color: #68758a;
+        font-size: 12px
+    }
+
+    .timeline-reason {
+        font-size: 12px;
+        color: #8b96a8;
+        margin-top: 9px
+    }
+
+    .timeline-empty {
+        text-align: center;
+        background: #fff;
+        border: 1px solid #edf0f5;
+        padding: 35px;
+        border-radius: 14px;
+        color: #8791a3
+    }
+
+    .timeline-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap
+    }
+
+    .timeline-btn {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 9px;
+        background: #edf4ff;
+        color: #2866c1;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700
+    }
+
+    @@media(max-width:600px) {
+        .timeline-head h2 {
+            font-size: 21px
+        }
+
+        .timeline-card {
+            padding: 13px
+        }
+
+        .timeline-meta {
+            gap: 8px
+        }
+    }
+</style>
+
+<div class="timeline-page">
+    <div class="timeline-head">
+        <div>
+            <h2>@Model.UrunAdi · Zaman Tüneli</h2>
+            <p>Ürünün kayıtlı stok giriş ve çıkış geçmişi</p>
+        </div>
+        <div class="timeline-stock">
+            <small>Mevcut stok</small>
+            <strong>@Model.MevcutStok adet</strong>
+        </div>
+    </div>
+
+    @if (Model.Hareketler.Any())
+    {
+        <div class="timeline">
+            @foreach (var hareket in Model.Hareketler)
+            {
+                var girisMi = hareket.HareketTuru == "Giriş";
+                <div class="timeline-item">
+                    <span class="timeline-dot @(girisMi ? "giris" : "cikis")"></span>
+                    <article class="timeline-card">
+                        <div class="timeline-card-head">
+                            <strong>@(girisMi ? "↑ Stok Girişi" : "↓ Stok Çıkışı") · @hareket.IslemNedeni</strong>
+                            <time>@hareket.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</time>
+                        </div>
+                        <div class="timeline-meta">
+                            <span>İşlem miktarı: <b>@hareket.Miktar</b></span>
+                            <span>Önceki stok: <b>@hareket.OncekiStok</b></span>
+                            <span>Sonraki stok: <b>@hareket.SonrakiStok</b></span>
+                            @if (hareket.SiparisId.HasValue)
+                            {
+                                <a asp-controller="SiparisYonetim" asp-action="Details" asp-route-id="@hareket.SiparisId">Sipariş #@hareket.SiparisId</a>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(hareket.Aciklama))
+                        {
+                            <div class="timeline-reason">@hareket.Aciklama</div>
+                        }
+                    </article>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="timeline-empty">Bu ürün için henüz stok hareketi kaydedilmemiş.</div>
+    }
+
+    <div class="timeline-actions" style="margin-top:18px">
+        <a class="timeline-btn" asp-controller="UrunYonetim" asp-action="Index">← Ürün Yönetimi</a>
+        <a class="timeline-btn" asp-controller="UrunQr" asp-action="Index" asp-route-id="@Model.UrunId">Ürün QR Kodunu Aç</a>
+    </div>
+</div>

@@ -1,0 +1,158 @@
+﻿@{
+    Layout = null;
+
+    int kod = (int?)ViewBag.Kod ?? 500;
+    string baslik = ViewBag.Baslik ?? "Bir hata oluştu";
+    string aciklama = ViewBag.Aciklama ?? "Lütfen tekrar deneyin.";
+    string? detay = ViewBag.GelistirmeDetayi as string;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@kod - STOKPRO</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            background: #f4f6fa;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #202b3c;
+        }
+
+        .hata-karti {
+            width: 100%;
+            max-width: 520px;
+            padding: 45px 35px;
+            background: #ffffff;
+            border: 1px solid #e8edf4;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(20, 35, 60, 0.07);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #2563eb;
+            margin-bottom: 35px;
+        }
+
+        .hata-kodu {
+            font-size: 76px;
+            font-weight: 800;
+            color: #dbe4f1;
+            line-height: 1;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin-bottom: 13px;
+        }
+
+        .aciklama {
+            color: #718096;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .ana-sayfa {
+            display: inline-block;
+            padding: 13px 24px;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+            .ana-sayfa:hover {
+                background: #1d4ed8;
+                transform: translateY(-2px);
+            }
+
+        details {
+            margin-top: 25px;
+            text-align: left;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        pre {
+            margin-top: 12px;
+            padding: 14px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        @@media (max-width: 500px) {
+            .hata-karti {
+                padding: 35px 22px;
+            }
+
+            .hata-kodu {
+                font-size: 60px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="hata-karti">
+
+        <div class="logo">STOKPRO</div>
+
+        <div class="hata-kodu">@kod</div>
+
+        <h1>@baslik</h1>
+
+        <p class="aciklama">
+            @aciklama
+        </p>
+
+        <a href="@Url.Action("Index", "Home")"
+           class="ana-sayfa">
+            Ana Sayfaya Dön
+        </a>
+
+        @if (!string.IsNullOrWhiteSpace(detay))
+        {
+            <details>
+                <summary>Geliştirici hata ayrıntısı</summary>
+                <pre>@detay</pre>
+            </details>
+        }
+
+    </main>
+</body>
+</html>

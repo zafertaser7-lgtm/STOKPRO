@@ -1,0 +1,42 @@
+﻿@model StokSiparisYonetim.Api.Models.Kategori
+
+@{
+    ViewData["Title"] = "Kategori Düzenle";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Kategori Düzenle</h2>
+        <p>Seçilen kategorinin bilgilerini güncelleyin.</p>
+    </div>
+</div>
+
+<div class="liste-karti">
+    <form asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="urun-formu">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All" class="dogrulama-ozeti"></div>
+
+        <div class="form-grup">
+            <label asp-for="KategoriAdi">Kategori Adı</label>
+
+            <input asp-for="KategoriAdi"
+                   type="text" />
+
+            <span asp-validation-for="KategoriAdi"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-alt">
+            <a asp-action="Index" class="temizle-buton">Vazgeç</a>
+
+            <button type="submit" class="ana-buton">
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+    </form>
+</div>

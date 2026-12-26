@@ -1,0 +1,412 @@
+﻿@model StokSiparisYonetim.Api.Models.Siparis
+
+@{
+    ViewData["Title"] = "Sipariş Detayı";
+
+    var toplamAdet = Model.SiparisDetaylari.Sum(x => x.Adet);
+
+    var durumSinifi = Model.Durum switch
+    {
+        "Tamamlandı" => "durum-tamamlandi",
+        "Hazırlanıyor" => "durum-hazirlaniyor",
+        "İptal Edildi" => "durum-iptal",
+        _ => "durum-beklemede"
+    };
+
+    var durumlar = new[]
+    {
+        "Beklemede",
+        "Hazırlanıyor",
+        "Tamamlandı"
+    };
+
+    var mevcutDurumIndex = Array.IndexOf(durumlar, Model.Durum);
+
+    var sonrakiDurum = Model.Durum switch
+    {
+        "Beklemede" => "Hazırlanıyor",
+        "Hazırlanıyor" => "Tamamlandı",
+        _ => null
+    };
+}
+
+<div class="siparis-detay-sayfa">
+
+    <!-- BAŞLIK -->
+
+    <div class="siparis-detay-ust">
+
+        <div>
+            <a asp-action="Index" class="siparis-geri-link">
+                <span>←</span> Sipariş listesine dön
+            </a>
+
+            <div class="siparis-baslik-satiri">
+                <div>
+                    <span class="siparis-kucuk-baslik">SİPARİŞ YÖNETİMİ</span>
+                    <h2>Sipariş #@Model.Id</h2>
+                    <p>Siparişin tüm bilgilerini ve ürün hareketlerini görüntüleyin.</p>
+                </div>
+
+                <span class="siparis-durum-etiketi @durumSinifi">
+                    @Model.Durum
+                </span>
+            </div>
+        </div>
+
+        <div class="siparis-tarih-karti">
+            <span>Sipariş Tarihi</span>
+            <strong>@Model.SiparisTarihi.ToString("dd.MM.yyyy")</strong>
+            <small>@Model.SiparisTarihi.ToString("HH:mm")</small>
+        </div>
+
+    </div>
+
+    @if (TempData["BasariMesaji"] != null)
+    {
+        <div class="urun-bildirim urun-bildirim-basarili">
+            @TempData["BasariMesaji"]
+        </div>
+    }
+
+    @if (TempData["HataMesaji"] != null)
+    {
+        <div class="urun-bildirim urun-bildirim-hata">
+            @TempData["HataMesaji"]
+        </div>
+    }
+
+    <!-- SİPARİŞ DURUM AKIŞI -->
+
+    <section class="siparis-kart siparis-akis-karti">
+
+        <div class="siparis-bolum-basligi">
+            <div>
+                <h3>Sipariş Süreci</h3>
+                <p>Siparişinizin mevcut işlem aşaması</p>
+            </div>
+        </div>
+
+        @if (Model.Durum == "İptal Edildi")
+        {
+            <div class="siparis-iptal-bilgisi">
+                <span class="siparis-iptal-ikon">!</span>
+                <div>
+                    <strong>Sipariş iptal edildi</strong>
+                    <p>Bu siparişin ürün adetleri stoklara geri eklendi. Sipariş yeniden işleme alınamaz.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="siparis-asama-listesi">
+
+                @for (int i = 0; i < durumlar.Length; i++)
+                {
+                    var asamaSinifi = i < mevcutDurumIndex
+                    ? "tamamlandi"
+                    : i == mevcutDurumIndex
+                    ? "aktif"
+                    : "";
+
+                    <div class="siparis-asama @asamaSinifi">
+
+                        <div class="siparis-asama-nokta">
+                            @if (i < mevcutDurumIndex)
+                            {
+                                <span>✓</span>
+                            }
+                            else
+                            {
+                                <span>@(i + 1)</span>
+                            }
+                        </div>
+
+                        <div class="siparis-asama-metin">
+                            <strong>@durumlar[i]</strong>
+
+                            @if (i == mevcutDurumIndex)
+                            {
+                                <small>Mevcut aşama</small>
+                            }
+                        </div>
+
+                    </div>
+
+                    @if (i < durumlar.Length - 1)
+                    {
+                        <div class="siparis-asama-cizgisi @(i < mevcutDurumIndex ? "tamamlandi" : "")"></div>
+                    }
+                }
+
+            </div>
+        }
+
+    </section>
+
+    <!-- ÖZET KARTLARI -->
+
+    <div class="siparis-ozet-grid">
+
+        <div class="siparis-ozet-karti">
+            <div class="siparis-ozet-ikon mavi">₺</div>
+            <div>
+                <span>Sipariş Tutarı</span>
+                <strong>@Model.ToplamTutar.ToString("N2") ₺</strong>
+            </div>
+        </div>
+
+        <div class="siparis-ozet-karti">
+            <div class="siparis-ozet-ikon yesil">▤</div>
+            <div>
+                <span>Toplam Ürün Adedi</span>
+                <strong>@toplamAdet</strong>
+            </div>
+        </div>
+
+        <div class="siparis-ozet-karti">
+            <div class="siparis-ozet-ikon turuncu">#</div>
+            <div>
+                <span>Ürün Çeşidi</span>
+                <strong>@Model.SiparisDetaylari.Count</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ANA İÇERİK -->
+
+    <div class="siparis-icerik-grid">
+
+        <!-- ÜRÜN LİSTESİ -->
+
+        <section class="siparis-kart">
+
+            <div class="siparis-bolum-basligi">
+                <div>
+                    <h3>Sipariş Ürünleri</h3>
+                    <p>Bu siparişte yer alan ürünlerin detayları</p>
+                </div>
+
+                <span class="siparis-adet-etiketi">
+                    @Model.SiparisDetaylari.Count kalem
+                </span>
+            </div>
+
+            <div class="tablo-alani">
+                <table class="siparis-urun-tablosu">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Birim Fiyat</th>
+                            <th>Adet</th>
+                            <th>Tutar</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var detay in Model.SiparisDetaylari)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="siparis-urun-bilgi">
+                                        <span class="siparis-urun-ikon">Ü</span>
+                                        <div>
+                                            <strong>@(detay.Urun?.UrunAdi ?? "Ürün bulunamadı")</strong>
+                                            <small>Ürün No: #@detay.UrunId</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@detay.BirimFiyat.ToString("N2") ₺</td>
+
+                                <td>
+                                    <span class="siparis-miktar">@detay.Adet</span>
+                                </td>
+
+                                <td>
+                                    <strong>@((detay.BirimFiyat * detay.Adet).ToString("N2")) ₺</strong>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.SiparisDetaylari.Any())
+            {
+                <div class="siparis-bos-alan">
+                    Bu siparişe ait ürün detayı bulunamadı.
+                </div>
+            }
+
+            <div class="siparis-toplam-alani">
+                <span>Genel Toplam</span>
+                <strong>@Model.ToplamTutar.ToString("N2") ₺</strong>
+            </div>
+
+        </section>
+
+        <!-- SAĞ TARAF -->
+
+        <div class="siparis-sag-alan">
+
+            <!-- MÜŞTERİ BİLGİLERİ -->
+
+            <section class="siparis-kart">
+
+                <div class="siparis-bolum-basligi">
+                    <div>
+                        <h3>Müşteri Bilgileri</h3>
+                        <p>Sipariş sahibi</p>
+                    </div>
+                </div>
+
+                @if (Model.Musteri != null)
+                {
+                    <div class="siparis-musteri-baslik">
+                        <div class="siparis-musteri-avatar">
+                            @(string.IsNullOrWhiteSpace(Model.Musteri.AdSoyad)
+                                                    ? "?"
+                                                    : Model.Musteri.AdSoyad.Substring(0, 1).ToUpperInvariant())
+                    </div>
+
+                        <div>
+                            <strong>@Model.Musteri.AdSoyad</strong>
+                            <small>Müşteri No: #@Model.MusteriId</small>
+                        </div>
+                    </div>
+
+                    <div class="siparis-musteri-detaylari">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Musteri.Telefon))
+                        {
+                            <div class="siparis-musteri-satiri">
+                                <span>Telefon</span>
+                                <strong>@Model.Musteri.Telefon</strong>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Musteri.Email))
+                        {
+                            <div class="siparis-musteri-satiri">
+                                <span>E-posta</span>
+                                <strong class="siparis-email">@Model.Musteri.Email</strong>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Musteri.Adres))
+                        {
+                            <div class="siparis-musteri-satiri adres">
+                                <span>Adres</span>
+                                <strong>@Model.Musteri.Adres</strong>
+                            </div>
+                        }
+
+                        @if (string.IsNullOrWhiteSpace(Model.Musteri.Telefon) &&
+                                            string.IsNullOrWhiteSpace(Model.Musteri.Email) &&
+                                            string.IsNullOrWhiteSpace(Model.Musteri.Adres))
+                        {
+                            <p class="siparis-ek-bilgi-yok">
+                                Ek iletişim bilgisi bulunmuyor.
+                            </p>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <p class="siparis-ek-bilgi-yok">
+                        Müşteri bilgisi bulunamadı.
+                    </p>
+                }
+
+            </section>
+
+            <!-- SİPARİŞ İŞLEMLERİ -->
+
+            <section class="siparis-kart">
+
+                <div class="siparis-bolum-basligi">
+                    <div>
+                        <h3>Sipariş İşlemleri</h3>
+                        <p>Durum ve sipariş yönetimi</p>
+                    </div>
+                </div>
+
+                @if (sonrakiDurum != null)
+                {
+                    <form asp-action="DurumGuncelle"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          class="siparis-islem-formu">
+
+                        <label for="yeniDurum">
+                            Sonraki sipariş aşaması
+                        </label>
+
+                        <select id="yeniDurum"
+                                name="yeniDurum"
+                                required>
+                            <option value="@sonrakiDurum">
+                                @sonrakiDurum
+                            </option>
+                        </select>
+
+                        <button type="submit"
+                                class="siparis-islem-buton">
+                            Durumu Güncelle
+                            <span>→</span>
+                        </button>
+
+                    </form>
+                }
+                else if (Model.Durum == "Tamamlandı")
+                {
+                    <div class="siparis-islem-bilgi basarili">
+                        <strong>Sipariş tamamlandı</strong>
+                        <p>Bu siparişin işlem süreci sona erdi.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="siparis-islem-bilgi">
+                        <strong>Sipariş kapatıldı</strong>
+                        <p>İptal edilmiş sipariş üzerinde işlem yapılamaz.</p>
+                    </div>
+                }
+
+                @if (Model.Durum != "İptal Edildi" &&
+                                Model.Durum != "Tamamlandı")
+                {
+                    <div class="siparis-tehlikeli-islem">
+
+                        <span>İptal işlemi</span>
+
+                        <p>
+                            Siparişi iptal ederseniz siparişteki ürün adetleri
+                            mevcut stoklara geri eklenir.
+                        </p>
+
+                        <form asp-action="IptalEt"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              onsubmit="return confirm('Bu siparişi iptal etmek ve ürünleri stoğa geri eklemek istediğinize emin misiniz?');">
+
+                            <button type="submit"
+                                    class="siparis-iptal-buton">
+                                Siparişi İptal Et
+                            </button>
+
+                        </form>
+
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>

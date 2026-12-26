@@ -1,0 +1,95 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.UrunQrViewModel
+@{
+    ViewData["Title"] = "Ürün QR Kodu";
+}
+<style>
+    .qr-page {
+        max-width: 620px;
+        margin: 24px auto;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+        color: #1f2b40
+    }
+
+        .qr-page h2 {
+            font-size: 23px;
+            margin: 0 0 8px
+        }
+
+        .qr-page p {
+            font-size: 13px;
+            color: #8791a3
+        }
+
+    .qr-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 12px;
+        margin: 15px auto
+    }
+
+    .qr-actions {
+        display: flex;
+        justify-content: center;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 15px
+    }
+
+    .qr-btn {
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 16px;
+        background: #2563eb;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer
+    }
+
+        .qr-btn.secondary {
+            background: #edf2f8;
+            color: #344258
+        }
+
+    @@media print {
+        .qr-actions, a {
+            display: none !important
+        }
+
+        .qr-page {
+            border: 0;
+            box-shadow: none
+        }
+    }
+</style>
+<div class="qr-page">
+    <h2>@Model.UrunAdi</h2>
+    <p>Ürün no: #@Model.UrunId · Mevcut stok: @Model.StokMiktari</p>
+    <div class="qr-code"><div id="urunQr"></div></div>
+    <p>QR kod okutulduğunda ürünün stok zaman tüneli açılır.</p>
+    <div class="qr-actions">
+        <button type="button" class="qr-btn" onclick="window.print()">QR Kodunu Yazdır</button>
+        <a class="qr-btn secondary" asp-controller="UrunZamanTuneli" asp-action="Index" asp-route-id="@Model.UrunId">Zaman Tünelini Aç</a>
+        <a class="qr-btn secondary" asp-controller="UrunYonetim" asp-action="Index">Ürünlere Dön</a>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const hedef = document.getElementById("urunQr");
+        if (window.QRCode && hedef) {
+            new QRCode(hedef, { text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.QrIcerigi)), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        } else if (hedef) {
+            hedef.textContent = "QR kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.";
+        }
+    });
+</script>

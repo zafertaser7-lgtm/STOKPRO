@@ -1,0 +1,110 @@
+﻿@model List<StokSiparisYonetim.Api.Models.Siparis>
+
+@{
+    ViewData["Title"] = "Sipariş Yönetimi";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Sipariş Yönetimi</h2>
+        <p>Siparişleri, müşterileri ve işlem durumlarını takip edin.</p>
+    </div>
+
+    <a asp-action="Create" class="urun-yeni-buton">
+        <span>+</span> Yeni Sipariş
+    </a>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-basarili">
+        @TempData["BasariMesaji"]
+    </div>
+}
+
+@if (TempData["HataMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-hata">
+        @TempData["HataMesaji"]
+    </div>
+}
+
+<div class="liste-karti">
+
+    <div class="tablo-alani">
+        <table class="urun-yonetim-tablosu">
+            <thead>
+                <tr>
+                    <th>Sipariş No</th>
+                    <th>Müşteri</th>
+                    <th>Sipariş Tarihi</th>
+                    <th>Toplam Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var siparis in Model)
+                    {
+                        var durumSinifi = siparis.Durum switch
+                        {
+                            "Tamamlandı" => "durum-tamamlandi",
+                            "Hazırlanıyor" => "durum-hazirlaniyor",
+                            "İptal Edildi" => "durum-iptal",
+                            _ => "durum-beklemede"
+                        };
+
+                        <tr>
+                            <td>
+                                <strong>#@siparis.Id</strong>
+                            </td>
+
+                            <td>
+                                @(siparis.Musteri?.AdSoyad ?? "Müşteri bulunamadı")
+                            </td>
+
+                            <td>
+                                @siparis.SiparisTarihi.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                <strong>@siparis.ToplamTutar.ToString("N2") ₺</strong>
+                            </td>
+
+                            <td>
+                                <span class="siparis-durum-etiketi @durumSinifi">
+                                    @siparis.Durum
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@siparis.Id"
+                                   class="siparis-detay-buton">
+                                    Detayları Gör
+                                    <span>→</span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="bos-kayit">
+                            Henüz sipariş kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="liste-alt">
+        Toplam <strong>@(Model?.Count ?? 0)</strong> sipariş listeleniyor.
+    </div>
+
+</div>

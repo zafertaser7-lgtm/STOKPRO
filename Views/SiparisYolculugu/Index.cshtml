@@ -1,0 +1,212 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.SiparisYolculuguViewModel
+@{
+    ViewData["Title"] = "Sipariş Yolculuğu";
+    var iptal = Model.Durum == "İptal Edildi";
+    var adim = Model.Durum switch { "Beklemede" => 1, "Hazırlanıyor" => 2, "Tamamlandı" => 3, _ => 0 };
+}
+<style>
+    .journey-page {
+        padding: 14px 0 30px;
+        color: #172033
+    }
+
+    .journey-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 16px;
+        padding: 25px
+    }
+
+    .journey-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap
+    }
+
+        .journey-head h2 {
+            margin: 0 0 6px;
+            font-size: 23px
+        }
+
+        .journey-head p {
+            margin: 0;
+            color: #8791a3;
+            font-size: 13px
+        }
+
+    .journey-amount {
+        font-size: 22px;
+        font-weight: 800;
+        color: #22324d
+    }
+
+    .journey-track {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 0;
+        margin: 48px 8px 35px;
+        position: relative
+    }
+
+        .journey-track:before {
+            content: "";
+            position: absolute;
+            top: 17px;
+            left: 16%;
+            right: 16%;
+            height: 4px;
+            border-radius: 5px;
+            background: #e8edf4
+        }
+
+    .journey-progress {
+        position: absolute;
+        top: 17px;
+        left: 16%;
+        height: 4px;
+        border-radius: 5px;
+        background: #2e9d70;
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: journey-fill .9s ease .15s forwards
+    }
+
+    @@keyframes journey-fill {
+        to {
+            transform: scaleX(1)
+        }
+    }
+
+    .journey-step {
+        position: relative;
+        text-align: center;
+        color: #9aa4b4;
+        font-size: 12px;
+        font-weight: 700
+    }
+
+    .journey-circle {
+        position: relative;
+        z-index: 1;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 11px;
+        background: #eef2f7;
+        border: 4px solid #fff;
+        box-shadow: 0 0 0 1px #dce3ed;
+        color: #8b97a9;
+        transition: .3s
+    }
+
+    .journey-step.active {
+        color: #253149
+    }
+
+        .journey-step.active .journey-circle {
+            background: #2e9d70;
+            color: #fff;
+            box-shadow: 0 0 0 2px #d1eee0
+        }
+
+    .journey-step.current .journey-circle {
+        box-shadow: 0 0 0 5px #dff3e9
+    }
+
+    .journey-note {
+        padding: 15px;
+        border-radius: 11px;
+        background: #f7f9fc;
+        color: #68758a;
+        font-size: 13px;
+        line-height: 1.6
+    }
+
+        .journey-note.cancelled {
+            background: #fff1f0;
+            color: #c14e45
+        }
+
+    .journey-meta {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 12px;
+        margin-top: 20px
+    }
+
+        .journey-meta div {
+            background: #f8faff;
+            border: 1px solid #edf1f8;
+            border-radius: 10px;
+            padding: 14px
+        }
+
+        .journey-meta small {
+            display: block;
+            color: #8a96a9;
+            font-size: 11px;
+            margin-bottom: 6px
+        }
+
+        .journey-meta strong {
+            font-size: 13px;
+            color: #26344c
+        }
+
+    @@media(max-width:600px) {
+        .journey-card {
+            padding: 17px
+        }
+
+        .journey-track {
+            margin: 35px 0 28px
+        }
+
+        .journey-step {
+            font-size: 10px
+        }
+
+        .journey-meta {
+            grid-template-columns: 1fr
+        }
+
+        .journey-head h2 {
+            font-size: 20px
+        }
+    }
+</style>
+<div class="journey-page">
+    <section class="journey-card">
+        <div class="journey-head">
+            <div><h2>Sipariş #@Model.SiparisId</h2><p>@Model.MusteriAdi · @Model.SiparisTarihi.ToString("dd.MM.yyyy HH:mm")</p></div>
+            <div class="journey-amount">@Model.ToplamTutar.ToString("N2") ₺</div>
+        </div>
+
+        @if (iptal)
+        {
+            <div class="journey-note cancelled" style="margin-top:35px"><b>Sipariş iptal edildi.</b><br />Bu siparişin işlem yolculuğu iptal durumunda sonlandırılmıştır.</div>
+        }
+        else
+        {
+            <div class="journey-track">
+                <div class="journey-progress" style="width:@(adim == 1 ? "0%" : adim == 2 ? "34%" : "68%")"></div>
+                <div class="journey-step @(adim >= 1 ? "active" : "") @(adim == 1 ? "current" : "")"><div class="journey-circle">1</div><span>Beklemede</span></div>
+                <div class="journey-step @(adim >= 2 ? "active" : "") @(adim == 2 ? "current" : "")"><div class="journey-circle">2</div><span>Hazırlanıyor</span></div>
+                <div class="journey-step @(adim >= 3 ? "active" : "") @(adim == 3 ? "current" : "")"><div class="journey-circle">✓</div><span>Tamamlandı</span></div>
+            </div>
+            <div class="journey-note">Güncel durum: <b>@Model.Durum</b>. Bu ekran siparişin mevcut durumunu görsel olarak gösterir; durum değişiklikleri Sipariş Yönetimi ekranından yapılır.</div>
+        }
+
+        <div class="journey-meta">
+            <div><small>Sipariş numarası</small><strong>#@Model.SiparisId</strong></div>
+            <div><small>Müşteri</small><strong>@Model.MusteriAdi</strong></div>
+            <div><small>Güncel durum</small><strong>@Model.Durum</strong></div>
+        </div>
+        <div style="margin-top:18px"><a asp-controller="SiparisYonetim" asp-action="Details" asp-route-id="@Model.SiparisId">← Sipariş detayına dön</a></div>
+    </section>
+</div>

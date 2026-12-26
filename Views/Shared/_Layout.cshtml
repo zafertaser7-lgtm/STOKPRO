@@ -1,0 +1,177 @@
+﻿
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | StokPro</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/stokpro-eklentiler.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var aktifSayfa = ViewContext.RouteData.Values["controller"]?.ToString();
+        var adminMi = User.IsInRole("Admin");
+        var personelMi = User.IsInRole("Personel");
+    }
+
+    <div class="uygulama">
+        <aside class="yan-menu">
+
+            <div class="logo-alani">
+                <a asp-controller="Home" asp-action="Index" class="logo">
+                    STOK<span>PRO</span>
+                </a>
+                <p>İşletme Yönetim Sistemi</p>
+            </div>
+
+            <div class="menu-grup">
+                <span class="menu-baslik">ANA MENÜ</span>
+
+                <nav class="menu-linkleri">
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "Home" ? "aktif" : "")">
+                        <span class="menu-ikon">▦</span>
+                        <span>Genel Bakış</span>
+                    </a>
+
+                    <a asp-controller="UrunYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "UrunYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">▣</span>
+                        <span>Ürün Yönetimi</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="menu-grup">
+                <span class="menu-baslik">YÖNETİM</span>
+
+                <nav class="menu-linkleri">
+                    <a asp-controller="KategoriYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "KategoriYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">▤</span>
+                        <span>Kategori Yönetimi</span>
+                    </a>
+
+                    <a asp-controller="TedarikciYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "TedarikciYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">▧</span>
+                        <span>Tedarikçiler</span>
+                    </a>
+
+                    <a asp-controller="MusteriYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "MusteriYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">♙</span>
+                        <span>Müşteriler</span>
+                    </a>
+
+                    <a asp-controller="SiparisYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "SiparisYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">▣</span>
+                        <span>Siparişler</span>
+                    </a>
+
+                    <a asp-controller="StokYonetim"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "StokYonetim" ? "aktif" : "")">
+                        <span class="menu-ikon">⇄</span>
+                        <span>Stok Hareketleri</span>
+                    </a>
+
+                    <a asp-controller="Raporlama"
+                       asp-action="Index"
+                       class="menu-link @(aktifSayfa == "Raporlama" ? "aktif" : "")">
+                        <span class="menu-ikon">▥</span>
+                        <span>Raporlama</span>
+                    </a>
+                </nav>
+            </div>
+
+            @if (adminMi)
+            {
+                <div class="menu-grup">
+                    <span class="menu-baslik">SİSTEM YÖNETİMİ</span>
+
+                    <nav class="menu-linkleri">
+                        <a asp-controller="KullaniciYonetim"
+                           asp-action="Index"
+                           class="menu-link @(aktifSayfa == "KullaniciYonetim" ? "aktif" : "")">
+                            <span class="menu-ikon">♙</span>
+                            <span>Kullanıcı Yönetimi</span>
+                        </a>
+                    </nav>
+                </div>
+            }
+
+
+        </aside>
+
+        <main class="ana-alan">
+            <header class="ust-menu">
+                <div class="sayfa-baslik">
+                    <h1>@ViewData["Title"]</h1>
+                    <p>İşletmenizin yönetim merkezi</p>
+                </div>
+
+                <div class="ust-kullanici">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="kullanici-bilgi">
+                            <strong>@User.Identity.Name</strong>
+                            <span>
+                                @(adminMi ? "Yönetici" : personelMi ? "Personel" : "Kullanıcı")
+                            </span>
+                        </div>
+
+                        <div class="kullanici-avatar">@(adminMi ? "A" : "P")</div>
+
+                        <form asp-controller="Hesap"
+                              asp-action="Cikis"
+                              method="post">
+                            <button type="submit" class="temizle-buton">
+                                Çıkış Yap
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Hesap"
+                           asp-action="Giris"
+                           class="temizle-buton">
+                            Giriş Yap
+                        </a>
+
+                        <a asp-controller="Hesap"
+                           asp-action="Kayit"
+                           class="ana-buton">
+                            Kayıt Ol
+                        </a>
+                    }
+                </div>
+            </header>
+
+            <section class="sayfa-icerik">
+                @RenderBody()
+            </section>
+
+            <footer class="alt-bilgi">
+                <span>© @DateTime.Now.Year StokPro</span>
+                <span>Stok ve Sipariş Yönetim Sistemi</span>
+            </footer>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @await Html.PartialAsync("_StokProGlobalSearch")
+    }
+    @await Html.PartialAsync("_StokProTema")
+</body>
+</html>

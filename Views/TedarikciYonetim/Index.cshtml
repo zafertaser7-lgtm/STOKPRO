@@ -1,0 +1,653 @@
+﻿@model List<StokSiparisYonetim.Api.Models.Tedarikci>
+
+@{
+    ViewData["Title"] = "Tedarikçi Yönetimi";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Tedarikçi Yönetimi</h2>
+        <p>İşletmenizin tedarikçi firmalarını ve iletişim bilgilerini yönetin.</p>
+    </div>
+
+    <button type="button"
+            id="yeniTedarikciButonu"
+            class="urun-yeni-buton">
+        <span>+</span> Yeni Tedarikçi
+    </button>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-basarili">
+        @TempData["BasariMesaji"]
+    </div>
+}
+
+@if (TempData["HataMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-hata">
+        @TempData["HataMesaji"]
+    </div>
+}
+
+<div class="liste-karti">
+
+    <form asp-controller="TedarikciYonetim"
+          asp-action="Index"
+          method="get"
+          class="arama-formu">
+
+        <input type="text"
+               name="arama"
+               value="@ViewBag.Arama"
+               placeholder="Firma adı, telefon veya e-posta ara..." />
+
+        <button type="submit">Ara</button>
+
+        <a asp-controller="TedarikciYonetim"
+           asp-action="Index"
+           class="temizle-buton">
+            Temizle
+        </a>
+    </form>
+
+    <div class="tablo-alani">
+
+        <table class="urun-yonetim-tablosu">
+            <thead>
+                <tr>
+                    <th>Tedarikçi No</th>
+                    <th>Firma Adı</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Ürün Sayısı</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var tedarikci in Model)
+                    {
+                        <tr>
+                            <td>#@tedarikci.Id</td>
+
+                            <td>
+                                <strong>@tedarikci.FirmaAdi</strong>
+                            </td>
+
+                            <td>@(tedarikci.Telefon ?? "-")</td>
+
+                            <td>@(tedarikci.Email ?? "-")</td>
+
+                            <td>
+                                <span class="stok-etiketi @(tedarikci.Urunler.Count > 0 ? "stok-normal" : "stok-az")">
+                                    @tedarikci.Urunler.Count ürün
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="urun-duzenle-buton"
+                                        data-tedarikci-duzenle
+                                        data-id="@tedarikci.Id"
+                                        data-firma-adi="@tedarikci.FirmaAdi"
+                                        data-telefon="@(tedarikci.Telefon ?? string.Empty)"
+                                        data-email="@(tedarikci.Email ?? string.Empty)"
+                                        data-urun-sayisi="@tedarikci.Urunler.Count">
+                                    Düzenle
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="bos-kayit">
+                            Henüz tedarikçi kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="liste-alt">
+        Toplam <strong>@(Model?.Count ?? 0)</strong> tedarikçi listeleniyor.
+    </div>
+
+</div>
+
+
+<!-- TEDARİKÇİ EKLEME / DÜZENLEME PANELİ -->
+
+<div id="tedarikciPanelArkaplan"
+     class="urun-panel-arkaplan"
+     hidden>
+
+    <aside id="tedarikciPanel"
+           class="urun-panel"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="tedarikciPanelBaslik"
+           tabindex="-1">
+
+        <div class="urun-panel-baslik">
+
+            <div>
+                <span class="urun-panel-kucuk-baslik">
+                    STOKPRO / TEDARİKÇİ YÖNETİMİ
+                </span>
+
+                <h2 id="tedarikciPanelBaslik">Yeni Tedarikçi</h2>
+
+                <p id="tedarikciPanelAciklama">
+                    Sisteme yeni bir tedarikçi firması ekleyin.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="urun-panel-kapat"
+                    data-tedarikci-panel-kapat
+                    aria-label="Paneli kapat">
+                ×
+            </button>
+
+        </div>
+
+        <form id="urunForm"
+              method="post"
+              action="@Url.Action("Create", "TedarikciYonetim")"
+              data-create-url="@Url.Action("Create", "TedarikciYonetim")"
+              data-edit-url-template="@Url.Action("Edit", "TedarikciYonetim", new { id = "__id__" })"
+              data-delete-url="@Url.Action("Delete", "TedarikciYonetim")">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   id="tedarikciId"
+                   name="Id"
+                   value="0" />
+
+            <div class="urun-panel-icerik">
+
+                <div id="tedarikciGenelHata"
+                     class="urun-bildirim urun-bildirim-hata"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <div id="tedarikciUrunBilgisi"
+                     class="urun-bildirim urun-bildirim-hata"
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="urun-form-alani">
+
+                    <div class="urun-form-grup">
+
+                        <label for="tedarikciFirmaAdi">Firma Adı</label>
+
+                        <input type="text"
+                               id="tedarikciFirmaAdi"
+                               name="FirmaAdi"
+                               maxlength="150"
+                               required
+                               placeholder="Örnek: ABC Teknoloji Ltd." />
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="FirmaAdi"></span>
+
+                    </div>
+
+                    <div class="urun-form-grup">
+
+                        <label for="tedarikciTelefon">Telefon Numarası</label>
+
+                        <input type="tel"
+                               id="tedarikciTelefon"
+                               name="Telefon"
+                               maxlength="20"
+                               placeholder="Örnek: 05XX XXX XX XX" />
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="Telefon"></span>
+
+                    </div>
+
+                    <div class="urun-form-grup">
+
+                        <label for="tedarikciEmail">E-posta Adresi</label>
+
+                        <input type="email"
+                               id="tedarikciEmail"
+                               name="Email"
+                               maxlength="150"
+                               placeholder="ornek@firma.com" />
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="Email"></span>
+
+                    </div>
+
+                    <div class="urun-bildirim urun-bildirim-basarili">
+                        Telefon ve e-posta bilgileri isteğe bağlıdır.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="urun-panel-alt">
+
+                <button type="button"
+                        id="tedarikciSilButonu"
+                        class="urun-sil-buton"
+                        hidden>
+                    Sil
+                </button>
+
+                <div class="urun-panel-alt-sag">
+
+                    <button type="button"
+                            class="urun-vazgec-buton"
+                            data-tedarikci-panel-kapat>
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            id="tedarikciKaydetButonu"
+                            class="urun-kaydet-buton">
+                        Tedarikçiyi Kaydet
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </aside>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+        (() => {
+            const arkaplan = document.getElementById("tedarikciPanelArkaplan");
+            const panel = document.getElementById("tedarikciPanel");
+            const form = document.getElementById("urunForm");
+
+            const baslik = document.getElementById("tedarikciPanelBaslik");
+            const aciklama = document.getElementById("tedarikciPanelAciklama");
+
+            const genelHata = document.getElementById("tedarikciGenelHata");
+            const urunBilgisi = document.getElementById("tedarikciUrunBilgisi");
+
+            const silButonu = document.getElementById("tedarikciSilButonu");
+            const kaydetButonu = document.getElementById("tedarikciKaydetButonu");
+
+            const firmaAdi = document.getElementById("tedarikciFirmaAdi");
+            const telefon = document.getElementById("tedarikciTelefon");
+            const email = document.getElementById("tedarikciEmail");
+
+            let oncekiOdak = null;
+            let formDegisti = false;
+            let duzenlemeModu = false;
+
+            const alanlar = ["FirmaAdi", "Telefon", "Email"];
+
+            function alanlariTemizle() {
+                alanlar.forEach(ad => {
+                    const alan = form.elements.namedItem(ad);
+
+                    const hata = document.querySelector(
+                        `[data-error-for="${ad}"]`
+                    );
+
+                    if (alan) {
+                        alan.classList.remove("urun-alan-hatali");
+                    }
+
+                    if (hata) {
+                        hata.textContent = "";
+                    }
+                });
+
+                genelHata.textContent = "";
+                genelHata.hidden = true;
+            }
+
+            function genelHataGoster(mesaj) {
+                genelHata.textContent = mesaj;
+                genelHata.hidden = false;
+            }
+
+            function paneliAc(mod, dugme = null) {
+                oncekiOdak = dugme || document.activeElement;
+
+                form.reset();
+                alanlariTemizle();
+
+                document.getElementById("tedarikciId").value = "0";
+
+                form.action = form.dataset.createUrl;
+
+                baslik.textContent = "Yeni Tedarikçi";
+                aciklama.textContent =
+                    "Sisteme yeni bir tedarikçi firması ekleyin.";
+
+                kaydetButonu.textContent = "Tedarikçiyi Kaydet";
+
+                silButonu.hidden = true;
+                silButonu.disabled = false;
+                silButonu.textContent = "Sil";
+
+                urunBilgisi.hidden = true;
+                urunBilgisi.textContent = "";
+
+                duzenlemeModu = false;
+
+                if (mod === "duzenle") {
+                    const id = dugme.dataset.id;
+                    const urunSayisi = Number(
+                        dugme.dataset.urunSayisi || 0
+                    );
+
+                    document.getElementById("tedarikciId").value = id;
+
+                    firmaAdi.value = dugme.dataset.firmaAdi;
+                    telefon.value = dugme.dataset.telefon;
+                    email.value = dugme.dataset.email;
+
+                    form.action = form.dataset.editUrlTemplate.replace(
+                        "__id__",
+                        encodeURIComponent(id)
+                    );
+
+                    baslik.textContent = "Tedarikçiyi Düzenle";
+                    aciklama.textContent =
+                        "Firma ve iletişim bilgilerini güncelleyin.";
+
+                    kaydetButonu.textContent = "Değişiklikleri Kaydet";
+
+                    silButonu.hidden = false;
+
+                    duzenlemeModu = true;
+
+                    if (urunSayisi > 0) {
+                        urunBilgisi.textContent =
+                            `Bu tedarikçiye bağlı ${urunSayisi} ürün bulunuyor. Ürünleri bulunan tedarikçiler silinemez.`;
+
+                        urunBilgisi.hidden = false;
+                        silButonu.disabled = true;
+
+                        silButonu.title =
+                            "Önce bu tedarikçiye bağlı ürünleri başka bir tedarikçiye taşımalısınız.";
+                    }
+                }
+
+                formDegisti = false;
+
+                arkaplan.hidden = false;
+                document.body.classList.add("urun-panel-acik");
+
+                firmaAdi.focus();
+            }
+
+            function paneliKapat() {
+                if (formDegisti) {
+                    const onay = confirm(
+                        "Kaydedilmemiş değişiklikleriniz var. Paneli kapatmak istiyor musunuz?"
+                    );
+
+                    if (!onay) {
+                        return;
+                    }
+                }
+
+                arkaplan.hidden = true;
+                document.body.classList.remove("urun-panel-acik");
+
+                formDegisti = false;
+
+                if (oncekiOdak && oncekiOdak.isConnected) {
+                    oncekiOdak.focus();
+                }
+            }
+
+            function hatalariGoster(hatalar) {
+                alanlariTemizle();
+
+                if (!hatalar) {
+                    return;
+                }
+
+                Object.entries(hatalar).forEach(([alanAdi, mesajlar]) => {
+                    const hata = document.querySelector(
+                        `[data-error-for="${alanAdi}"]`
+                    );
+
+                    const alan = form.elements.namedItem(alanAdi);
+
+                    if (hata) {
+                        hata.textContent = mesajlar.join(" ");
+                    }
+                    else {
+                        genelHataGoster(mesajlar.join(" "));
+                    }
+
+                    if (alan) {
+                        alan.classList.add("urun-alan-hatali");
+                    }
+                });
+            }
+
+            async function cevabiOku(yanit) {
+                const metin = await yanit.text();
+
+                try {
+                    return JSON.parse(metin);
+                }
+                catch {
+                    return {
+                        mesaj: "Sunucudan beklenmeyen bir cevap alındı."
+                    };
+                }
+            }
+
+            // Yeni tedarikçi paneli
+            document.getElementById("yeniTedarikciButonu")
+                .addEventListener("click", function () {
+                    paneliAc("yeni", this);
+                });
+
+            // Tedarikçi düzenleme paneli
+            document.querySelectorAll("[data-tedarikci-duzenle]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", function () {
+                        paneliAc("duzenle", this);
+                    });
+                });
+
+            // Panel kapatma
+            document.querySelectorAll("[data-tedarikci-panel-kapat]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", paneliKapat);
+                });
+
+            arkaplan.addEventListener("click", function (olay) {
+                if (olay.target === arkaplan) {
+                    paneliKapat();
+                }
+            });
+
+            form.addEventListener("input", () => {
+                formDegisti = true;
+            });
+
+            form.addEventListener("change", () => {
+                formDegisti = true;
+            });
+
+            // Kaydetme ve güncelleme
+            form.addEventListener("submit", async function (olay) {
+                olay.preventDefault();
+
+                alanlariTemizle();
+
+                if (!form.reportValidity()) {
+                    return;
+                }
+
+                kaydetButonu.disabled = true;
+                kaydetButonu.textContent = "Kaydediliyor...";
+
+                try {
+                    const yanit = await fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        if (sonuc.hatalar) {
+                            hatalariGoster(sonuc.hatalar);
+                        }
+                        else {
+                            genelHataGoster(
+                                sonuc.mesaj || "Tedarikçi kaydedilemedi."
+                            );
+                        }
+
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch (hata) {
+                    genelHataGoster(
+                        "Sunucuya ulaşılamadı. Lütfen tekrar deneyiniz."
+                    );
+                }
+                finally {
+                    kaydetButonu.disabled = false;
+
+                    kaydetButonu.textContent = duzenlemeModu
+                        ? "Değişiklikleri Kaydet"
+                        : "Tedarikçiyi Kaydet";
+                }
+            });
+
+            // Tedarikçi silme
+            silButonu.addEventListener("click", async function () {
+                if (!duzenlemeModu || silButonu.disabled) {
+                    return;
+                }
+
+                const id = document.getElementById("tedarikciId").value;
+                const ad = firmaAdi.value;
+
+                const onay = confirm(
+                    `"${ad}" tedarikçisini silmek istediğinize emin misiniz?`
+                );
+
+                if (!onay) {
+                    return;
+                }
+
+                silButonu.disabled = true;
+                silButonu.textContent = "Siliniyor...";
+
+                try {
+                    const formVerisi = new FormData();
+
+                    formVerisi.append("id", id);
+
+                    formVerisi.append(
+                        "__RequestVerificationToken",
+                        form.querySelector(
+                            'input[name="__RequestVerificationToken"]'
+                        ).value
+                    );
+
+                    const yanit = await fetch(form.dataset.deleteUrl, {
+                        method: "POST",
+                        body: formVerisi,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        genelHataGoster(
+                            sonuc.mesaj || "Tedarikçi silinemedi."
+                        );
+
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch (hata) {
+                    genelHataGoster(
+                        "Silme işlemi sırasında sunucuya ulaşılamadı."
+                    );
+                }
+                finally {
+                    silButonu.disabled = false;
+                    silButonu.textContent = "Sil";
+                }
+            });
+
+            // ESC ve klavye odağı
+            panel.addEventListener("keydown", function (olay) {
+                if (olay.key === "Escape") {
+                    paneliKapat();
+                    return;
+                }
+
+                if (olay.key !== "Tab") {
+                    return;
+                }
+
+                const odaklanabilirler = panel.querySelectorAll(
+                    'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+                );
+
+                if (odaklanabilirler.length === 0) {
+                    return;
+                }
+
+                const ilk = odaklanabilirler[0];
+                const son = odaklanabilirler[odaklanabilirler.length - 1];
+
+                if (olay.shiftKey && document.activeElement === ilk) {
+                    olay.preventDefault();
+                    son.focus();
+                }
+                else if (!olay.shiftKey && document.activeElement === son) {
+                    olay.preventDefault();
+                    ilk.focus();
+                }
+            });
+
+        })();
+    </script>
+
+}

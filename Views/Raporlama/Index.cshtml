@@ -1,0 +1,612 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.RaporlamaViewModel
+
+@{
+    ViewData["Title"] = "Raporlama ve Analiz";
+
+    var enYuksekAdet = Model.EnCokSatilanUrunler.Any()
+        ? Model.EnCokSatilanUrunler.Max(x => x.ToplamAdet)
+        : 1;
+}
+
+<style>
+    .rapor-sayfa {
+        color: var(--rp-text);
+        padding-bottom: 30px;
+        --rp-text: #26344c;
+        --rp-muted: #8994a6;
+        --rp-panel: #ffffff;
+        --rp-border: #edf0f5;
+        --rp-input: #ffffff;
+        --rp-input-border: #e2e7ef;
+        --rp-table-border: #eff1f5;
+        --rp-row-text: #566176;
+        --rp-soft: #f8fafc;
+        --rp-bar-bg: #f0f3f8;
+        --rp-heading: #202b40;
+    }
+
+    html[data-sp-theme="dark"] .rapor-sayfa {
+        --rp-text: #e5eaf2;
+        --rp-muted: #a0adbf;
+        --rp-panel: #202938;
+        --rp-border: #354154;
+        --rp-input: #182231;
+        --rp-input-border: #455268;
+        --rp-table-border: #39465a;
+        --rp-row-text: #d0d8e5;
+        --rp-soft: #293648;
+        --rp-bar-bg: #3a4659;
+        --rp-heading: #f1f5fb;
+    }
+
+    .rapor-sayfa,
+    .rapor-sayfa * {
+        box-sizing: border-box;
+    }
+
+    .rapor-baslik {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .rapor-baslik h2 {
+            font-size: 25px;
+            font-weight: 750;
+            margin: 0 0 6px;
+            color: var(--rp-heading);
+        }
+
+        .rapor-baslik p {
+            color: var(--rp-muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+    .rapor-panel,
+    .rapor-kart {
+        background: var(--rp-panel);
+        border: 1px solid var(--rp-border);
+        border-radius: 14px;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+    .rapor-panel {
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .filtre-form {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .filtre-alan {
+        flex: 1;
+        min-width: 180px;
+    }
+
+        .filtre-alan label {
+            display: block;
+            font-size: 12px;
+            font-weight: 650;
+            color: var(--rp-muted);
+            margin-bottom: 7px;
+        }
+
+        .filtre-alan input {
+            width: 100%;
+            height: 42px;
+            border: 1px solid var(--rp-input-border);
+            border-radius: 8px;
+            padding: 0 11px;
+            color: var(--rp-text);
+            background: var(--rp-input);
+            outline: none;
+            color-scheme: light;
+        }
+
+    html[data-sp-theme="dark"] .filtre-alan input {
+        color-scheme: dark;
+    }
+
+    .filtre-alan input:focus {
+        border-color: #3478df;
+        box-shadow: 0 0 0 3px rgba(52, 120, 223, .12);
+    }
+
+    .rapor-btn {
+        min-height: 42px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 17px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        transition: filter .2s ease, transform .2s ease;
+    }
+
+        .rapor-btn:hover {
+            filter: brightness(.95);
+            transform: translateY(-1px);
+        }
+
+    .btn-filtre {
+        background: #286ed1;
+        color: #fff;
+    }
+
+    .btn-indir {
+        background: #eaf7f0;
+        color: #21885c;
+    }
+
+    html[data-sp-theme="dark"] .btn-indir {
+        background: #183e35;
+        color: #79d9ae;
+    }
+
+    .btn-temizle {
+        background: #f1f3f7;
+        color: #68758a;
+    }
+
+    html[data-sp-theme="dark"] .btn-temizle {
+        background: #354154;
+        color: #d3dceb;
+    }
+
+    .rapor-kartlar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .rapor-kart {
+        padding: 20px;
+    }
+
+        .rapor-kart span {
+            display: block;
+            font-size: 12px;
+            color: var(--rp-muted);
+            margin-bottom: 13px;
+        }
+
+        .rapor-kart strong {
+            display: block;
+            font-size: 25px;
+            font-weight: 750;
+            color: var(--rp-heading);
+            overflow-wrap: anywhere;
+        }
+
+        .rapor-kart small {
+            display: block;
+            font-size: 11px;
+            color: var(--rp-muted);
+            margin-top: 7px;
+        }
+
+    .rapor-iki-kolon {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 20px;
+    }
+
+    .panel-baslik {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+        .panel-baslik h3 {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+            color: var(--rp-heading);
+        }
+
+        .panel-baslik > span {
+            color: var(--rp-muted) !important;
+        }
+
+    .tablo-kaydir {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .rapor-tablo {
+        width: 100%;
+        min-width: 350px;
+        border-collapse: collapse;
+    }
+
+        .rapor-tablo th {
+            text-align: left;
+            color: var(--rp-muted);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 0 9px 13px;
+            border-bottom: 1px solid var(--rp-table-border);
+            white-space: nowrap;
+        }
+
+        .rapor-tablo td {
+            padding: 14px 9px;
+            font-size: 12px;
+            color: var(--rp-row-text);
+            border-bottom: 1px solid var(--rp-table-border);
+        }
+
+        .rapor-tablo tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .rapor-tablo td strong {
+            color: var(--rp-heading);
+        }
+
+    .urun-satir {
+        margin-bottom: 18px;
+    }
+
+        .urun-satir:last-child {
+            margin-bottom: 0;
+        }
+
+    .urun-bilgi {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+        .urun-bilgi strong {
+            color: var(--rp-text);
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .urun-bilgi span {
+            color: var(--rp-muted);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+    .bar-arka {
+        height: 8px;
+        background: var(--rp-bar-bg);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .bar-dolu {
+        height: 100%;
+        background: #397ce0;
+        border-radius: 20px;
+    }
+
+    .hareket-kartlar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .hareket-kart {
+        padding: 17px;
+        border-radius: 11px;
+        background: var(--rp-soft);
+        border: 1px solid var(--rp-border);
+    }
+
+        .hareket-kart span {
+            font-size: 11px;
+            color: var(--rp-muted);
+            display: block;
+            margin-bottom: 9px;
+        }
+
+        .hareket-kart strong {
+            font-size: 23px;
+        }
+
+    .giris-renk {
+        color: #219568;
+    }
+
+    .cikis-renk {
+        color: #d85c50;
+    }
+
+    .bos-veri {
+        text-align: center;
+        padding: 25px 10px !important;
+        color: var(--rp-muted) !important;
+        font-size: 12px;
+    }
+
+    .uyari {
+        padding: 12px 15px;
+        background: #fff5e9;
+        color: #a56b20;
+        border-radius: 9px;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    html[data-sp-theme="dark"] .uyari {
+        background: #45351f;
+        color: #ffd18a;
+        border: 1px solid #70532b;
+    }
+
+    @@media(max-width: 1000px) {
+        .rapor-kartlar {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .rapor-iki-kolon {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width: 600px) {
+        .rapor-baslik h2 {
+            font-size: 21px;
+        }
+
+        .rapor-kartlar {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .rapor-kart {
+            padding: 14px;
+        }
+
+            .rapor-kart strong {
+                font-size: 19px;
+            }
+
+        .rapor-panel {
+            padding: 15px;
+        }
+
+        .filtre-alan {
+            min-width: 100%;
+        }
+
+        .filtre-form .rapor-btn {
+            flex: 1;
+        }
+
+        .urun-bilgi {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+            .urun-bilgi span {
+                text-align: left;
+            }
+    }
+</style>
+
+<div class="rapor-sayfa">
+
+    <div class="rapor-baslik">
+        <div>
+            <h2>Raporlama ve Analiz</h2>
+            <p>İşletmenizin satış ve stok performansını inceleyin.</p>
+        </div>
+    </div>
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="uyari">@TempData["Hata"]</div>
+    }
+
+    <div class="rapor-panel">
+        <form asp-controller="Raporlama" asp-action="Index" method="get" class="filtre-form">
+
+            <div class="filtre-alan">
+                <label>Başlangıç Tarihi</label>
+                <input type="date" name="baslangicTarihi"
+                       value="@Model.BaslangicTarihi.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="filtre-alan">
+                <label>Bitiş Tarihi</label>
+                <input type="date" name="bitisTarihi"
+                       value="@Model.BitisTarihi.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <button type="submit" class="rapor-btn btn-filtre">
+                Raporu Getir
+            </button>
+
+            <a asp-controller="Raporlama" asp-action="Index"
+               class="rapor-btn btn-temizle">
+                Bu Ay
+            </a>
+
+            <a asp-controller="Raporlama" asp-action="ExcelRaporuIndir"
+               asp-route-baslangicTarihi="@Model.BaslangicTarihi.ToString("yyyy-MM-dd")"
+               asp-route-bitisTarihi="@Model.BitisTarihi.ToString("yyyy-MM-dd")"
+               class="rapor-btn btn-indir">
+                ↓ Excel'e Aktar
+            </a>
+
+        </form>
+    </div>
+
+    <div class="rapor-kartlar">
+
+        <div class="rapor-kart">
+            <span>Toplam Sipariş</span>
+            <strong>@Model.ToplamSiparis.ToString("N0")</strong>
+            <small>İptal edilenler hariç</small>
+        </div>
+
+        <div class="rapor-kart">
+            <span>Toplam Satış</span>
+            <strong>@Model.ToplamSatis.ToString("N2") ₺</strong>
+            <small>İptal edilmeyen siparişler</small>
+        </div>
+
+        <div class="rapor-kart">
+            <span>Ortalama Sipariş</span>
+            <strong>@Model.OrtalamaSiparisTutari.ToString("N2") ₺</strong>
+            <small>Sipariş başına ortalama tutar</small>
+        </div>
+
+        <div class="rapor-kart">
+            <span>İptal Edilen Sipariş</span>
+            <strong>@Model.IptalSiparis.ToString("N0")</strong>
+            <small>Seçilen tarih aralığında</small>
+        </div>
+
+    </div>
+
+    <div class="rapor-iki-kolon">
+
+        <div class="rapor-panel">
+            <div class="panel-baslik">
+                <h3>En Çok Satılan Ürünler</h3>
+            </div>
+
+            @if (Model.EnCokSatilanUrunler.Any())
+            {
+                @foreach (var urun in Model.EnCokSatilanUrunler)
+                {
+                    var yuzde = (int)Math.Round((double)urun.ToplamAdet / enYuksekAdet * 100);
+
+                    <div class="urun-satir">
+                        <div class="urun-bilgi">
+                            <strong>@urun.UrunAdi</strong>
+                            <span>@urun.ToplamAdet adet · @urun.ToplamTutar.ToString("N2") ₺</span>
+                        </div>
+
+                        <div class="bar-arka">
+                            <div class="bar-dolu" style="width:@yuzde%"></div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="bos-veri">
+                    Bu tarih aralığında satış kaydı bulunmuyor.
+                </div>
+            }
+        </div>
+
+        <div class="rapor-panel">
+            <div class="panel-baslik">
+                <h3>Stok Hareket Özeti</h3>
+            </div>
+
+            <div class="hareket-kartlar">
+
+                <div class="hareket-kart">
+                    <span>Toplam Stok Girişi</span>
+                    <strong class="giris-renk">+@Model.ToplamStokGirisi.ToString("N0")</strong>
+                </div>
+
+                <div class="hareket-kart">
+                    <span>Toplam Stok Çıkışı</span>
+                    <strong class="cikis-renk">-@Model.ToplamStokCikisi.ToString("N0")</strong>
+                </div>
+
+            </div>
+
+            <div style="margin-top:20px;" class="tablo-kaydir">
+                <table class="rapor-tablo">
+                    <thead>
+                        <tr>
+                            <th>HAREKET TÜRÜ</th>
+                            <th>İŞLEM SAYISI</th>
+                            <th>TOPLAM ADET</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var hareket in Model.StokHareketOzetleri)
+                        {
+                            <tr>
+                                <td>@hareket.HareketTuru</td>
+                                <td>@hareket.IslemSayisi</td>
+                                <td>@hareket.ToplamAdet</td>
+                            </tr>
+                        }
+
+                        @if (!Model.StokHareketOzetleri.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="bos-veri">
+                                    Stok hareketi bulunmuyor.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="rapor-panel">
+
+        <div class="panel-baslik">
+            <h3>Sipariş Performansı</h3>
+            <span style="font-size:11px;">
+                Seçilen tarih aralığı
+            </span>
+        </div>
+
+        <div class="tablo-kaydir">
+            <table class="rapor-tablo">
+                <thead>
+                    <tr>
+                        <th>GÖSTERGE</th>
+                        <th>SONUÇ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Tamamlanan sipariş</td>
+                        <td><strong>@Model.TamamlananSiparis</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Bekleyen / hazırlanan sipariş</td>
+                        <td><strong>@(Model.ToplamSiparis - Model.TamamlananSiparis)</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>İptal edilen sipariş</td>
+                        <td><strong>@Model.IptalSiparis</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,888 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.SiparisOlusturViewModel
+@using StokSiparisYonetim.Api.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Yeni Sipariş";
+
+    var urunListesi = ViewBag.Urunler as List<Urun>
+        ?? new List<Urun>();
+}
+
+<style>
+    .sp-sayfa {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding-bottom: 35px;
+        color: #172033;
+    }
+
+    .sp-ust {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 26px;
+    }
+
+    .sp-baslik h2 {
+        margin: 0 0 7px;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -.5px;
+    }
+
+    .sp-baslik p {
+        margin: 0;
+        color: #7b8495;
+        font-size: 14px;
+    }
+
+    .sp-geri {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border: 1px solid #e5e9f0;
+        border-radius: 9px;
+        background: #fff;
+        color: #455168;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .sp-geri:hover {
+            background: #f5f7fb;
+            color: #2563eb;
+        }
+
+    .sp-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .sp-kart {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 3px 14px rgba(20, 35, 60, .035);
+    }
+
+    .sp-kart-baslik {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 19px 22px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .sp-adim {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: #edf4ff;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .sp-kart-baslik h3 {
+        margin: 0 0 3px;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .sp-kart-baslik p {
+        margin: 0;
+        color: #8992a2;
+        font-size: 12px;
+    }
+
+    .sp-kart-icerik {
+        padding: 22px;
+    }
+
+    .sp-form-grup label {
+        display: block;
+        margin-bottom: 8px;
+        color: #465166;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .sp-form-grup select,
+    .sp-form-grup input {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid #e1e6ee;
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        color: #263247;
+        font-size: 13px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .sp-form-grup select:focus,
+        .sp-form-grup input:focus {
+            border-color: #7aa7f9;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+        }
+
+    .sp-musteri-alani {
+        max-width: 570px;
+    }
+
+    .sp-bolum-ayirici {
+        height: 1px;
+        margin: 24px 0;
+        background: #edf0f4;
+    }
+
+    .sp-urun-ust {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+        .sp-urun-ust h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .sp-urun-ust span {
+            color: #929bab;
+            font-size: 12px;
+        }
+
+    .sp-urun-baslik-satiri,
+    .sp-urun-satiri {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) 105px 115px 38px;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .sp-urun-baslik-satiri {
+        padding: 0 10px 9px;
+        color: #8992a2;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .sp-urun-satiri {
+        padding: 12px 10px;
+        margin-bottom: 9px;
+        border: 1px solid #edf0f4;
+        border-radius: 10px;
+        background: #fff;
+        transition: border-color .2s, background .2s;
+    }
+
+        .sp-urun-satiri:focus-within {
+            border-color: #b8cffb;
+            background: #fbfdff;
+        }
+
+        .sp-urun-satiri .sp-form-grup {
+            min-width: 0;
+        }
+
+            .sp-urun-satiri .sp-form-grup label {
+                display: none;
+            }
+
+        .sp-urun-satiri select,
+        .sp-urun-satiri input {
+            min-height: 40px;
+            font-size: 12px;
+        }
+
+    .sp-urun-bilgi {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+        .sp-urun-bilgi strong {
+            color: #344158;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .sp-urun-bilgi small {
+            color: #929bab;
+            font-size: 11px;
+        }
+
+    .sp-satir-toplam {
+        color: #344158;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .sp-satir-sil {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: #fff1f1;
+        color: #dc5555;
+        font-size: 18px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .sp-satir-sil:hover {
+            background: #ffe1e1;
+        }
+
+        .sp-satir-sil:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+    .sp-urun-ekle {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 5px;
+        padding: 9px 12px;
+        border: 1px dashed #b9c9e4;
+        border-radius: 8px;
+        background: #f8fbff;
+        color: #2864c7;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .sp-urun-ekle:hover {
+            border-color: #6595e8;
+            background: #edf4ff;
+        }
+
+    .sp-alt-bilgi {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 13px;
+        color: #929bab;
+        font-size: 11px;
+    }
+
+        .sp-alt-bilgi span {
+            color: #3478d4;
+        }
+
+    .sp-ozet {
+        position: sticky;
+        top: 20px;
+    }
+
+    .sp-ozet-icerik {
+        padding: 21px;
+    }
+
+    .sp-ozet-baslik {
+        margin: 0 0 19px;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .sp-ozet-satir {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        color: #818b9c;
+        font-size: 12px;
+    }
+
+        .sp-ozet-satir strong {
+            color: #354158;
+            font-weight: 600;
+        }
+
+    .sp-ozet-ayirici {
+        height: 1px;
+        margin: 18px 0;
+        background: #edf0f4;
+    }
+
+    .sp-genel-toplam {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+        .sp-genel-toplam span {
+            color: #818b9c;
+            font-size: 12px;
+        }
+
+        .sp-genel-toplam strong {
+            color: #1d355b;
+            font-size: 25px;
+            font-weight: 750;
+            letter-spacing: -.6px;
+        }
+
+    .sp-ozet-not {
+        margin-top: 18px;
+        padding: 11px;
+        border-radius: 8px;
+        background: #f5f8fd;
+        color: #718096;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .sp-form-alt {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #edf0f4;
+    }
+
+    .sp-vazgec,
+    .sp-gonder {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 17px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .sp-vazgec {
+        border: 1px solid #e3e8ef;
+        background: #fff;
+        color: #596579;
+    }
+
+        .sp-vazgec:hover {
+            background: #f6f8fb;
+            color: #344158;
+        }
+
+    .sp-gonder {
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+    }
+
+        .sp-gonder:hover {
+            border-color: #1d4ed8;
+            background: #1d4ed8;
+        }
+
+    .sp-dogrulama {
+        margin-bottom: 18px;
+        padding: 12px 15px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fff7f7;
+        color: #b42318;
+        font-size: 12px;
+    }
+
+        .sp-dogrulama:empty {
+            display: none;
+        }
+
+    .sp-stok-uyari {
+        margin-top: 5px;
+        color: #d97706;
+        font-size: 10px;
+    }
+
+    @@media (max-width: 1050px) {
+        .sp-duzen {
+            grid-template-columns: minmax(0, 1fr) 270px;
+        }
+
+        .sp-urun-baslik-satiri,
+        .sp-urun-satiri {
+            grid-template-columns: minmax(150px, 1fr) 85px 95px 34px;
+            gap: 8px;
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .sp-duzen {
+            grid-template-columns: 1fr;
+        }
+
+        .sp-ozet {
+            position: static;
+        }
+
+        .sp-ust {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .sp-urun-baslik-satiri {
+            display: none;
+        }
+
+        .sp-urun-satiri {
+            grid-template-columns: minmax(0, 1fr) 85px 34px;
+            gap: 9px;
+        }
+
+        .sp-satir-toplam {
+            grid-column: 1 / 3;
+            text-align: left;
+            padding-left: 3px;
+        }
+
+        .sp-satir-sil {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .sp-kart-icerik {
+            padding: 16px;
+        }
+    }
+
+    @@media (max-width: 420px) {
+        .sp-form-alt {
+            flex-direction: column-reverse;
+        }
+
+        .sp-vazgec,
+        .sp-gonder {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="sp-sayfa">
+
+    <div class="sp-ust">
+        <div class="sp-baslik">
+            <h2>Yeni Sipariş</h2>
+            <p>Müşteri ve ürün bilgilerini belirleyerek yeni sipariş oluşturun.</p>
+        </div>
+
+        <a asp-action="Index" class="sp-geri">
+            ← Siparişlere Dön
+        </a>
+    </div>
+
+    <form asp-action="Create"
+          method="post"
+          id="siparis-formu">
+
+        <div asp-validation-summary="All" class="sp-dogrulama"></div>
+
+        <div class="sp-duzen">
+
+            <div class="sp-sol">
+
+                <section class="sp-kart">
+                    <div class="sp-kart-baslik">
+                        <div class="sp-adim">01</div>
+                        <div>
+                            <h3>Müşteri Bilgileri</h3>
+                            <p>Siparişin hangi müşteriye ait olduğunu belirleyin.</p>
+                        </div>
+                    </div>
+
+                    <div class="sp-kart-icerik">
+                        <div class="sp-form-grup sp-musteri-alani">
+                            <label asp-for="MusteriId">Müşteri</label>
+
+                            <select asp-for="MusteriId"
+                                    asp-items="ViewBag.Musteriler">
+                                <option value="">Müşteri seçiniz</option>
+                            </select>
+
+                            <span asp-validation-for="MusteriId"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="sp-bolum-ayirici"></div>
+
+                <section class="sp-kart">
+                    <div class="sp-kart-baslik">
+                        <div class="sp-adim">02</div>
+                        <div>
+                            <h3>Sipariş Ürünleri</h3>
+                            <p>Siparişe eklenecek ürünleri ve adetlerini belirleyin.</p>
+                        </div>
+                    </div>
+
+                    <div class="sp-kart-icerik">
+
+                        <div class="sp-urun-ust">
+                            <h4>Ürün Listesi</h4>
+                            <span id="urun-sayisi">0 ürün</span>
+                        </div>
+
+                        <div class="sp-urun-baslik-satiri">
+                            <div>ÜRÜN</div>
+                            <div>ADET</div>
+                            <div style="text-align:right;">TOPLAM</div>
+                            <div></div>
+                        </div>
+
+                        <div id="siparis-urunleri">
+                            @if (Model.Urunler != null)
+                            {
+                                @for (int i = 0; i < Model.Urunler.Count; i++)
+                                {
+                                    <div class="sp-urun-satiri">
+
+                                        <div class="sp-form-grup">
+                                            <label>Ürün</label>
+
+                                            <select name="Urunler[@i].UrunId"
+                                                    class="urun-secimi"
+                                                    required>
+                                                <option value="">Ürün seçiniz</option>
+
+                                                @foreach (var urun in urunListesi)
+                                                {
+                                                    if (urun.Id == Model.Urunler[i].UrunId)
+                                                    {
+                                                        <option value="@urun.Id"
+                                                                data-fiyat="@urun.Fiyat.ToString(CultureInfo.InvariantCulture)"
+                                                                data-stok="@urun.StokMiktari"
+                                                                selected>
+                                                            @urun.UrunAdi
+                                                        </option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@urun.Id"
+                                                                data-fiyat="@urun.Fiyat.ToString(CultureInfo.InvariantCulture)"
+                                                                data-stok="@urun.StokMiktari">
+                                                            @urun.UrunAdi
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="sp-form-grup">
+                                            <label>Adet</label>
+
+                                            <input type="number"
+                                                   name="Urunler[@i].Adet"
+                                                   class="urun-adedi"
+                                                   value="@Model.Urunler[i].Adet"
+                                                   min="1"
+                                                   required />
+                                        </div>
+
+                                        <div class="sp-urun-bilgi">
+                                            <strong class="sp-satir-toplam">0,00 ₺</strong>
+                                            <small class="sp-stok-bilgisi">Ürün seçilmedi</small>
+                                        </div>
+
+                                        <button type="button"
+                                                class="sp-satir-sil"
+                                                aria-label="Ürün satırını sil"
+                                                title="Satırı sil">
+                                            ×
+                                        </button>
+
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <button type="button" id="urun-ekle" class="sp-urun-ekle">
+                            <span>＋</span> Başka Ürün Ekle
+                        </button>
+
+                        <div class="sp-alt-bilgi">
+                            <span>●</span>
+                            Ürün fiyatları mevcut ürün kayıtlarından alınır.
+                        </div>
+
+                        <div class="sp-form-alt">
+                            <a asp-action="Index" class="sp-vazgec">Vazgeç</a>
+
+                            <button type="submit" class="sp-gonder">
+                                Siparişi Oluştur →
+                            </button>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+
+            <aside class="sp-kart sp-ozet">
+                <div class="sp-kart-baslik">
+                    <div class="sp-adim">03</div>
+                    <div>
+                        <h3>Sipariş Özeti</h3>
+                        <p>Güncel sipariş tutarı</p>
+                    </div>
+                </div>
+
+                <div class="sp-ozet-icerik">
+
+                    <h4 class="sp-ozet-baslik">Genel Bilgiler</h4>
+
+                    <div class="sp-ozet-satir">
+                        <span>Ürün çeşidi</span>
+                        <strong id="ozet-urun-sayisi">0</strong>
+                    </div>
+
+                    <div class="sp-ozet-satir">
+                        <span>Toplam adet</span>
+                        <strong id="ozet-toplam-adet">0</strong>
+                    </div>
+
+                    <div class="sp-ozet-ayirici"></div>
+
+                    <div class="sp-genel-toplam">
+                        <span>Sipariş Toplamı</span>
+                        <strong id="ozet-toplam-tutar">0,00 ₺</strong>
+                    </div>
+
+                    <div class="sp-ozet-not">
+                        Sipariş kaydedildiğinde ürün stokları otomatik olarak güncellenir.
+                        Siparişin başlangıç durumu Beklemede olacaktır.
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </form>
+</div>
+
+<template id="urun-satiri-sablonu">
+    <div class="sp-urun-satiri">
+
+        <div class="sp-form-grup">
+            <label>Ürün</label>
+
+            <select name="Urunler[__index__].UrunId"
+                    class="urun-secimi"
+                    required>
+                <option value="">Ürün seçiniz</option>
+
+                @foreach (var urun in urunListesi)
+                {
+                    <option value="@urun.Id"
+                            data-fiyat="@urun.Fiyat.ToString(CultureInfo.InvariantCulture)"
+                            data-stok="@urun.StokMiktari">
+                        @urun.UrunAdi
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="sp-form-grup">
+            <label>Adet</label>
+
+            <input type="number"
+                   name="Urunler[__index__].Adet"
+                   class="urun-adedi"
+                   value="1"
+                   min="1"
+                   required />
+        </div>
+
+        <div class="sp-urun-bilgi">
+            <strong class="sp-satir-toplam">0,00 ₺</strong>
+            <small class="sp-stok-bilgisi">Ürün seçilmedi</small>
+        </div>
+
+        <button type="button"
+                class="sp-satir-sil"
+                aria-label="Ürün satırını sil"
+                title="Satırı sil">
+            ×
+        </button>
+
+    </div>
+</template>
+
+@section Scripts {
+
+    <script>
+        const urunAlani = document.getElementById("siparis-urunleri");
+        const urunSablonu = document.getElementById("urun-satiri-sablonu");
+        const urunEkleButonu = document.getElementById("urun-ekle");
+
+        const paraBicimi = new Intl.NumberFormat("tr-TR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        function satirIndeksleriniDuzenle() {
+            const satirlar = urunAlani.querySelectorAll(".sp-urun-satiri");
+
+            satirlar.forEach((satir, indeks) => {
+                const urunSecimi = satir.querySelector(".urun-secimi");
+                const urunAdedi = satir.querySelector(".urun-adedi");
+                const silButonu = satir.querySelector(".sp-satir-sil");
+
+                urunSecimi.name = `Urunler[${indeks}].UrunId`;
+                urunAdedi.name = `Urunler[${indeks}].Adet`;
+
+                silButonu.disabled = satirlar.length === 1;
+            });
+        }
+
+        function satiriGuncelle(satir) {
+            const urunSecimi = satir.querySelector(".urun-secimi");
+            const urunAdedi = satir.querySelector(".urun-adedi");
+
+            const toplamAlani = satir.querySelector(".sp-satir-toplam");
+            const stokAlani = satir.querySelector(".sp-stok-bilgisi");
+
+            const secilenSecenek = urunSecimi.selectedOptions[0];
+
+            const fiyat = Number(secilenSecenek?.dataset.fiyat || 0);
+            const stok = Number(secilenSecenek?.dataset.stok || 0);
+            const adet = Math.max(0, Number(urunAdedi.value) || 0);
+
+            if (!urunSecimi.value) {
+                toplamAlani.textContent = "0,00 ₺";
+                stokAlani.textContent = "Ürün seçilmedi";
+                return;
+            }
+
+            toplamAlani.textContent =
+                paraBicimi.format(fiyat * adet) + " ₺";
+
+            if (stok <= 0) {
+                stokAlani.textContent = "Stokta yok";
+                stokAlani.style.color = "#dc5555";
+            } else {
+                stokAlani.textContent = `Stok: ${stok}`;
+
+                if (adet > stok) {
+                    stokAlani.textContent += " · Yetersiz";
+                    stokAlani.style.color = "#d97706";
+                } else {
+                    stokAlani.style.color = "#929bab";
+                }
+            }
+        }
+
+        function siparisOzetiniGuncelle() {
+            const satirlar = urunAlani.querySelectorAll(".sp-urun-satiri");
+
+            let urunCesidi = 0;
+            let toplamAdet = 0;
+            let genelToplam = 0;
+
+            satirlar.forEach(satir => {
+                satiriGuncelle(satir);
+
+                const urunSecimi = satir.querySelector(".urun-secimi");
+                const urunAdedi = satir.querySelector(".urun-adedi");
+
+                if (!urunSecimi.value) {
+                    return;
+                }
+
+                const secenek = urunSecimi.selectedOptions[0];
+                const fiyat = Number(secenek.dataset.fiyat || 0);
+                const adet = Math.max(0, Number(urunAdedi.value) || 0);
+
+                urunCesidi++;
+                toplamAdet += adet;
+                genelToplam += fiyat * adet;
+            });
+
+            document.getElementById("urun-sayisi").textContent =
+                `${urunCesidi} ürün`;
+
+            document.getElementById("ozet-urun-sayisi").textContent =
+                urunCesidi;
+
+            document.getElementById("ozet-toplam-adet").textContent =
+                toplamAdet;
+
+            document.getElementById("ozet-toplam-tutar").textContent =
+                paraBicimi.format(genelToplam) + " ₺";
+        }
+
+        urunEkleButonu.addEventListener("click", function () {
+            if (urunSablonu.content.querySelectorAll("option").length <= 1) {
+                alert("Sistemde henüz ürün bulunmuyor.");
+                return;
+            }
+
+            const yeniSatir = urunSablonu.content.cloneNode(true);
+
+            urunAlani.appendChild(yeniSatir);
+
+            satirIndeksleriniDuzenle();
+            siparisOzetiniGuncelle();
+
+            const sonSatir = urunAlani.lastElementChild;
+            sonSatir.querySelector(".urun-secimi").focus();
+        });
+
+        urunAlani.addEventListener("click", function (event) {
+            if (event.target.closest(".sp-satir-sil")) {
+                const satirlar = urunAlani.querySelectorAll(".sp-urun-satiri");
+
+                if (satirlar.length > 1) {
+                    event.target.closest(".sp-urun-satiri").remove();
+
+                    satirIndeksleriniDuzenle();
+                    siparisOzetiniGuncelle();
+                }
+            }
+        });
+
+        urunAlani.addEventListener("change", function (event) {
+            if (event.target.matches(".urun-secimi")) {
+                siparisOzetiniGuncelle();
+            }
+        });
+
+        urunAlani.addEventListener("input", function (event) {
+            if (event.target.matches(".urun-adedi")) {
+                siparisOzetiniGuncelle();
+            }
+        });
+
+        satirIndeksleriniDuzenle();
+        siparisOzetiniGuncelle();
+    </script>
+}

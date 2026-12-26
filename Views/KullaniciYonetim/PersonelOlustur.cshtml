@@ -1,0 +1,135 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.PersonelOlusturViewModel
+
+@{
+    ViewData["Title"] = "Yeni Kullanıcı";
+}
+
+<style>
+    .form-sayfa {
+        max-width: 650px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    .form-karti {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 15px;
+        padding: 28px;
+    }
+
+        .form-karti h2 {
+            color: #17243b;
+            font-size: 24px;
+            font-weight: 750;
+            margin: 0 0 7px;
+        }
+
+    .form-aciklama {
+        color: #8490a3;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .form-grup {
+        margin-bottom: 19px;
+    }
+
+        .form-grup label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            color: #344158;
+            margin-bottom: 8px;
+        }
+
+        .form-grup input, .form-grup select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            outline: none;
+        }
+
+            .form-grup input:focus, .form-grup select:focus {
+                border-color: #3b82f6;
+            }
+
+    .form-hata {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .genel-hata {
+        color: #be123c;
+        background: #fff1f2;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+    }
+
+    .form-alt {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .geri {
+        color: #526078;
+        text-decoration: none;
+        padding: 11px 15px;
+    }
+
+    .kaydet {
+        border: 0;
+        border-radius: 8px;
+        padding: 11px 18px;
+        background: #2563eb;
+        color: white;
+        font-weight: 650;
+        cursor: pointer;
+    }
+</style>
+
+<div class="form-sayfa">
+    <div class="form-karti">
+        <h2>Yeni Kullanıcı Oluştur</h2>
+        <p class="form-aciklama">Sisteme yeni bir kullanıcı hesabı ekleyin.</p>
+
+        <form asp-action="PersonelOlustur" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="genel-hata"></div>
+
+            <div class="form-grup">
+                <label asp-for="Email">E-posta adresi</label>
+                <input asp-for="Email" type="email" placeholder="personel@firma.com" />
+                <span asp-validation-for="Email" class="form-hata"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="Sifre">Geçici şifre</label>
+                <input asp-for="Sifre" type="password" placeholder="En az 8 karakter" />
+                <span asp-validation-for="Sifre" class="form-hata"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="Rol">Kullanıcı rolü</label>
+                <select asp-for="Rol">
+                    <option value="Personel">Personel</option>
+                    <option value="Admin">Admin</option>
+                </select>
+                <span asp-validation-for="Rol" class="form-hata"></span>
+            </div>
+
+            <div class="form-alt">
+                <a asp-action="Index" class="geri">Vazgeç</a>
+                <button type="submit" class="kaydet">Kullanıcıyı Oluştur</button>
+            </div>
+        </form>
+    </div>
+</div>

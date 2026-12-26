@@ -1,0 +1,38 @@
+﻿@model StokSiparisYonetim.Api.Models.Kategori
+
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Yeni Kategori Ekle</h2>
+        <p>Sisteme yeni bir ürün kategorisi ekleyin.</p>
+    </div>
+</div>
+
+<div class="liste-karti">
+    <form asp-action="Create" method="post" class="urun-formu">
+
+        <div asp-validation-summary="All" class="dogrulama-ozeti"></div>
+
+        <div class="form-grup">
+            <label asp-for="KategoriAdi">Kategori Adı</label>
+
+            <input asp-for="KategoriAdi"
+                   type="text"
+                   placeholder="Örnek: Elektronik" />
+
+            <span asp-validation-for="KategoriAdi"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-alt">
+            <a asp-action="Index" class="temizle-buton">Vazgeç</a>
+
+            <button type="submit" class="ana-buton">
+                Kategoriyi Kaydet
+            </button>
+        </div>
+    </form>
+</div>

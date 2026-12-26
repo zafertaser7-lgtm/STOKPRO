@@ -1,0 +1,830 @@
+﻿@model List<StokSiparisYonetim.Api.Models.Urun>
+
+@{
+    ViewData["Title"] = "Ürün Yönetimi";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Ürün Yönetimi</h2>
+        <p>Ürünlerinizi, markalarınızı, modellerinizi ve stok durumlarınızı yönetin.</p>
+    </div>
+
+    <button type="button" id="yeniUrunButonu" class="urun-yeni-buton">
+        <span>+</span> Yeni Ürün
+    </button>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-basarili">
+        @TempData["BasariMesaji"]
+    </div>
+}
+
+@if (TempData["HataMesaji"] != null)
+{
+    <div class="urun-bildirim urun-bildirim-hata">
+        @TempData["HataMesaji"]
+    </div>
+}
+
+<div class="liste-karti">
+    <form asp-controller="UrunYonetim" asp-action="Index" method="get" class="arama-formu">
+        <input type="text"
+               name="arama"
+               value="@ViewBag.Arama"
+               placeholder="Ürün, model, marka, kategori veya tedarikçi ara..." />
+
+        <button type="submit">Ara</button>
+
+        <a asp-controller="UrunYonetim"
+           asp-action="Index"
+           class="temizle-buton">
+            Temizle
+        </a>
+    </form>
+
+    <div class="tablo-alani">
+        <table class="urun-yonetim-tablosu">
+            <thead>
+                <tr>
+                    <th>Ürün No</th>
+                    <th>Ürün Adı</th>
+                    <th>Model</th>
+                    <th>Marka</th>
+                    <th>Kategori</th>
+                    <th>Tedarikçi</th>
+                    <th>Fiyat</th>
+                    <th>Stok</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var urun in Model)
+                    {
+                        <tr>
+                            <td>#@urun.Id</td>
+
+                            <td>
+                                <strong>@urun.UrunAdi</strong>
+                            </td>
+
+                            <td>
+                                @(urun.UrunModeli?.ModelAdi ?? "-")
+                            </td>
+
+                            <td>
+                                @(urun.Marka?.MarkaAdi ?? "-")
+                            </td>
+
+                            <td>
+                                @urun.Kategori?.KategoriAdi
+                            </td>
+
+                            <td>
+                                @urun.Tedarikci?.FirmaAdi
+                            </td>
+
+                            <td>
+                                @urun.Fiyat.ToString("N2") ₺
+                            </td>
+
+                            <td>
+                                <span class="stok-etiketi @(urun.StokMiktari <= 5 ? "stok-az" : "stok-normal")">
+                                    @urun.StokMiktari
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="urun-duzenle-buton"
+                                        data-urun-duzenle
+                                        data-id="@urun.Id"
+                                        data-urun-adi="@urun.UrunAdi"
+                                        data-aciklama="@(urun.Aciklama ?? string.Empty)"
+                                        data-fiyat="@urun.Fiyat.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-stok="@urun.StokMiktari"
+                                        data-kategori-id="@urun.KategoriId"
+                                        data-tedarikci-id="@urun.TedarikciId"
+                                        data-marka-id="@(urun.MarkaId?.ToString() ?? "")"
+                                        data-model-id="@(urun.UrunModeliId?.ToString() ?? "")">
+                                    Düzenle
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="bos-kayit">
+                            Kayıtlı ürün bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="liste-alt">
+        Toplam <strong>@(Model?.Count ?? 0)</strong> ürün listeleniyor.
+    </div>
+</div>
+
+<!-- ÜRÜN EKLEME / DÜZENLEME PANELİ -->
+
+<div id="urunPanelArkaplan" class="urun-panel-arkaplan" hidden>
+    <aside id="urunPanel"
+           class="urun-panel"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="urunPanelBaslik"
+           tabindex="-1">
+
+        <div class="urun-panel-baslik">
+            <div>
+                <span class="urun-panel-kucuk-baslik">
+                    STOKPRO / ÜRÜN ENVANTERİ
+                </span>
+
+                <h2 id="urunPanelBaslik">Yeni Ürün</h2>
+
+                <p id="urunPanelAciklama">
+                    Envantere yeni bir ürün ekleyin.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="urun-panel-kapat"
+                    data-urun-panel-kapat
+                    aria-label="Paneli kapat">
+                ×
+            </button>
+        </div>
+
+        <form id="urunForm"
+              method="post"
+              action="@Url.Action("Create", "UrunYonetim")"
+              data-create-url="@Url.Action("Create", "UrunYonetim")"
+              data-edit-url-template="@Url.Action("Edit", "UrunYonetim", new { id = "__id__" })"
+              data-delete-url="@Url.Action("Delete", "UrunYonetim")"
+              data-markalar-url="@Url.Action("MarkalariGetir", "UrunYonetim")"
+              data-modeller-url="@Url.Action("ModelleriGetir", "UrunYonetim")">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="urunId" name="Id" value="0" />
+
+            <div class="urun-panel-icerik">
+                <div id="urunGenelHata"
+                     class="urun-bildirim urun-bildirim-hata"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <div class="urun-form-alani">
+
+                    <div class="urun-form-grup">
+                        <label for="urunAdi">Ürün Adı</label>
+
+                        <input type="text"
+                               id="urunAdi"
+                               name="UrunAdi"
+                               maxlength="100"
+                               required
+                               placeholder="Örnek: Kablosuz Klavye" />
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="UrunAdi"></span>
+                    </div>
+
+                    <div class="urun-form-grup">
+                        <label for="urunAciklama">Ürün Açıklaması</label>
+
+                        <textarea id="urunAciklama"
+                                  name="Aciklama"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Ürün hakkında kısa bir açıklama..."></textarea>
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="Aciklama"></span>
+                    </div>
+
+                    <div class="urun-form-grup">
+                        <label for="urunKategoriId">Kategori</label>
+
+                        <select id="urunKategoriId"
+                                name="KategoriId"
+                                asp-items="ViewBag.Kategoriler"
+                                required>
+                            <option value="">Kategori seçiniz</option>
+                        </select>
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="KategoriId"></span>
+                    </div>
+
+                    <div class="urun-form-grup">
+                        <label for="urunMarkaId">
+                            Marka
+                            <small>(İsteğe bağlı)</small>
+                        </label>
+
+                        <select id="urunMarkaId"
+                                name="MarkaId"
+                                disabled>
+                            <option value="">Önce kategori seçiniz</option>
+                        </select>
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="MarkaId"></span>
+                    </div>
+
+                    <div class="urun-form-grup">
+                        <label for="urunModeliId">
+                            Ürün Modeli
+                            <small>(İsteğe bağlı)</small>
+                        </label>
+
+                        <select id="urunModeliId"
+                                name="UrunModeliId"
+                                disabled>
+                            <option value="">Önce marka seçiniz</option>
+                        </select>
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="UrunModeliId"></span>
+                    </div>
+
+                    <div class="urun-form-ikili">
+                        <div class="urun-form-grup">
+                            <label for="urunFiyat">Satış Fiyatı</label>
+
+                            <div class="urun-girdi-birim">
+                                <input type="number"
+                                       id="urunFiyat"
+                                       name="Fiyat"
+                                       min="0.01"
+                                       max="99999999999999.99"
+                                       step="0.01"
+                                       required
+                                       placeholder="0.00" />
+                                <span>₺</span>
+                            </div>
+
+                            <span class="urun-alan-hatasi"
+                                  data-error-for="Fiyat"></span>
+                        </div>
+
+                        <div class="urun-form-grup">
+                            <label for="urunStokMiktari">Stok Miktarı</label>
+
+                            <input type="number"
+                                   id="urunStokMiktari"
+                                   name="StokMiktari"
+                                   min="0"
+                                   step="1"
+                                   required
+                                   placeholder="0" />
+
+                            <span class="urun-alan-hatasi"
+                                  data-error-for="StokMiktari"></span>
+                        </div>
+                    </div>
+
+                    <div class="urun-form-grup">
+                        <label for="urunTedarikciId">Tedarikçi</label>
+
+                        <select id="urunTedarikciId"
+                                name="TedarikciId"
+                                asp-items="ViewBag.Tedarikciler"
+                                required>
+                            <option value="">Tedarikçi seçiniz</option>
+                        </select>
+
+                        <span class="urun-alan-hatasi"
+                              data-error-for="TedarikciId"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="urun-panel-alt">
+                <button type="button"
+                        id="urunSilButonu"
+                        class="urun-sil-buton"
+                        hidden>
+                    <span>Sil</span>
+                </button>
+
+                <div class="urun-panel-alt-sag">
+                    <button type="button"
+                            class="urun-vazgec-buton"
+                            data-urun-panel-kapat>
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            id="urunKaydetButonu"
+                            class="urun-kaydet-buton">
+                        Ürünü Kaydet
+                    </button>
+                </div>
+            </div>
+        </form>
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const arkaplan = document.getElementById("urunPanelArkaplan");
+            const panel = document.getElementById("urunPanel");
+            const form = document.getElementById("urunForm");
+
+            const baslik = document.getElementById("urunPanelBaslik");
+            const aciklama = document.getElementById("urunPanelAciklama");
+
+            const genelHata = document.getElementById("urunGenelHata");
+            const silButonu = document.getElementById("urunSilButonu");
+            const kaydetButonu = document.getElementById("urunKaydetButonu");
+
+            const kategoriSecimi = document.getElementById("urunKategoriId");
+            const markaSecimi = document.getElementById("urunMarkaId");
+            const modelSecimi = document.getElementById("urunModeliId");
+
+            let oncekiOdak = null;
+            let formDegisti = false;
+            let duzenlemeModu = false;
+
+            const alanlar = [
+                "UrunAdi",
+                "Aciklama",
+                "Fiyat",
+                "StokMiktari",
+                "MarkaId",
+                "UrunModeliId",
+                "KategoriId",
+                "TedarikciId"
+            ];
+
+            function alanlariTemizle() {
+                alanlar.forEach(ad => {
+                    const alan = form.elements.namedItem(ad);
+                    const hata = document.querySelector(`[data-error-for="${ad}"]`);
+
+                    if (alan) {
+                        alan.classList.remove("urun-alan-hatali");
+                    }
+
+                    if (hata) {
+                        hata.textContent = "";
+                    }
+                });
+
+                genelHata.textContent = "";
+                genelHata.hidden = true;
+            }
+
+            function genelHataGoster(mesaj) {
+                genelHata.textContent = mesaj;
+                genelHata.hidden = false;
+            }
+
+            function secenekleriTemizle(secim, mesaj) {
+                secim.innerHTML = "";
+
+                const secenek = document.createElement("option");
+                secenek.value = "";
+                secenek.textContent = mesaj;
+
+                secim.appendChild(secenek);
+            }
+
+            async function jsonGetir(url) {
+                const yanit = await fetch(url, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!yanit.ok) {
+                    throw new Error("Seçim bilgileri yüklenemedi.");
+                }
+
+                return await yanit.json();
+            }
+
+            async function markalariYukle(kategoriId, secilecekMarkaId = "") {
+                secenekleriTemizle(markaSecimi, "Marka seçmeyebilirsiniz");
+                secenekleriTemizle(modelSecimi, "Önce marka seçiniz");
+
+                markaSecimi.disabled = true;
+                modelSecimi.disabled = true;
+
+                if (!kategoriId) {
+                    secenekleriTemizle(markaSecimi, "Önce kategori seçiniz");
+                    return;
+                }
+
+                const url = new URL(
+                    form.dataset.markalarUrl,
+                    window.location.origin
+                );
+
+                url.searchParams.set("kategoriId", kategoriId);
+
+                const markalar = await jsonGetir(url);
+
+                markalar.forEach(marka => {
+                    const secenek = document.createElement("option");
+                    secenek.value = marka.id;
+                    secenek.textContent = marka.ad;
+                    markaSecimi.appendChild(secenek);
+                });
+
+                markaSecimi.disabled = false;
+
+                if (secilecekMarkaId) {
+                    markaSecimi.value = String(secilecekMarkaId);
+                }
+            }
+
+            async function modelleriYukle(
+                kategoriId,
+                markaId,
+                secilecekModelId = ""
+            ) {
+                secenekleriTemizle(
+                    modelSecimi,
+                    markaId ? "Model seçmeyebilirsiniz" : "Önce marka seçiniz"
+                );
+
+                modelSecimi.disabled = true;
+
+                if (!kategoriId || !markaId) {
+                    return;
+                }
+
+                const url = new URL(
+                    form.dataset.modellerUrl,
+                    window.location.origin
+                );
+
+                url.searchParams.set("kategoriId", kategoriId);
+                url.searchParams.set("markaId", markaId);
+
+                const modeller = await jsonGetir(url);
+
+                modeller.forEach(model => {
+                    const secenek = document.createElement("option");
+                    secenek.value = model.id;
+                    secenek.textContent = model.ad;
+                    modelSecimi.appendChild(secenek);
+                });
+
+                modelSecimi.disabled = false;
+
+                if (secilecekModelId) {
+                    modelSecimi.value = String(secilecekModelId);
+                }
+            }
+
+            async function paneliAc(mod, dugme = null) {
+                oncekiOdak = dugme || document.activeElement;
+
+                form.reset();
+                alanlariTemizle();
+
+                duzenlemeModu = mod === "duzenle";
+                formDegisti = false;
+
+                document.getElementById("urunId").value = "0";
+
+                form.action = form.dataset.createUrl;
+
+                baslik.textContent = "Yeni Ürün";
+                aciklama.textContent = "Envantere yeni bir ürün ekleyin.";
+                kaydetButonu.textContent = "Ürünü Kaydet";
+
+                silButonu.hidden = true;
+                silButonu.disabled = false;
+                silButonu.textContent = "Sil";
+
+                markaSecimi.disabled = true;
+                modelSecimi.disabled = true;
+
+                secenekleriTemizle(markaSecimi, "Önce kategori seçiniz");
+                secenekleriTemizle(modelSecimi, "Önce marka seçiniz");
+
+                if (duzenlemeModu) {
+                    const id = dugme.dataset.id;
+                    const kategoriId = dugme.dataset.kategoriId;
+                    const markaId = dugme.dataset.markaId;
+                    const modelId = dugme.dataset.modelId;
+
+                    document.getElementById("urunId").value = id;
+                    document.getElementById("urunAdi").value = dugme.dataset.urunAdi;
+                    document.getElementById("urunAciklama").value = dugme.dataset.aciklama;
+                    document.getElementById("urunFiyat").value = dugme.dataset.fiyat;
+                    document.getElementById("urunStokMiktari").value = dugme.dataset.stok;
+                    document.getElementById("urunTedarikciId").value = dugme.dataset.tedarikciId;
+
+                    kategoriSecimi.value = kategoriId;
+
+                    try {
+                        await markalariYukle(kategoriId, markaId);
+
+                        if (markaId) {
+                            await modelleriYukle(
+                                kategoriId,
+                                markaId,
+                                modelId
+                            );
+                        }
+                    }
+                    catch (hata) {
+                        genelHataGoster(hata.message);
+                    }
+
+                    form.action = form.dataset.editUrlTemplate.replace(
+                        "__id__",
+                        encodeURIComponent(id)
+                    );
+
+                    baslik.textContent = "Ürünü Düzenle";
+                    aciklama.textContent = "Ürün bilgilerini, modelini ve stok miktarını güncelleyin.";
+                    kaydetButonu.textContent = "Değişiklikleri Kaydet";
+
+                    silButonu.hidden = false;
+                }
+
+                arkaplan.hidden = false;
+                document.body.classList.add("urun-panel-acik");
+
+                document.getElementById("urunAdi").focus();
+            }
+
+            function paneliKapat() {
+                if (formDegisti) {
+                    const onay = confirm(
+                        "Kaydedilmemiş değişiklikleriniz var. Paneli kapatmak istiyor musunuz?"
+                    );
+
+                    if (!onay) {
+                        return;
+                    }
+                }
+
+                arkaplan.hidden = true;
+                document.body.classList.remove("urun-panel-acik");
+                formDegisti = false;
+
+                if (oncekiOdak && oncekiOdak.isConnected) {
+                    oncekiOdak.focus();
+                }
+            }
+
+            function hatalariGoster(hatalar) {
+                alanlariTemizle();
+
+                if (!hatalar) {
+                    return;
+                }
+
+                Object.entries(hatalar).forEach(([alanAdi, mesajlar]) => {
+                    const hata = document.querySelector(
+                        `[data-error-for="${alanAdi}"]`
+                    );
+
+                    const alan = form.elements.namedItem(alanAdi);
+
+                    const mesaj = Array.isArray(mesajlar)
+                        ? mesajlar.join(" ")
+                        : String(mesajlar);
+
+                    if (hata) {
+                        hata.textContent = mesaj;
+                    } else {
+                        genelHataGoster(mesaj);
+                    }
+
+                    if (alan) {
+                        alan.classList.add("urun-alan-hatali");
+                    }
+                });
+            }
+
+            async function cevabiOku(yanit) {
+                const metin = await yanit.text();
+
+                try {
+                    return JSON.parse(metin);
+                } catch {
+                    return {
+                        mesaj: "Sunucudan beklenmeyen bir cevap alındı."
+                    };
+                }
+            }
+
+            document.getElementById("yeniUrunButonu")
+                .addEventListener("click", function () {
+                    paneliAc("yeni", this);
+                });
+
+            document.querySelectorAll("[data-urun-duzenle]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", function () {
+                        paneliAc("duzenle", this);
+                    });
+                });
+
+            document.querySelectorAll("[data-urun-panel-kapat]")
+                .forEach(dugme => {
+                    dugme.addEventListener("click", paneliKapat);
+                });
+
+            arkaplan.addEventListener("click", function (olay) {
+                if (olay.target === arkaplan) {
+                    paneliKapat();
+                }
+            });
+
+            kategoriSecimi.addEventListener("change", async function () {
+                formDegisti = true;
+
+                try {
+                    await markalariYukle(this.value);
+                } catch (hata) {
+                    genelHataGoster(hata.message);
+                }
+            });
+
+            markaSecimi.addEventListener("change", async function () {
+                formDegisti = true;
+
+                try {
+                    await modelleriYukle(
+                        kategoriSecimi.value,
+                        this.value
+                    );
+                } catch (hata) {
+                    genelHataGoster(hata.message);
+                }
+            });
+
+            form.addEventListener("input", () => {
+                formDegisti = true;
+            });
+
+            form.addEventListener("change", () => {
+                formDegisti = true;
+            });
+
+            form.addEventListener("submit", async function (olay) {
+                olay.preventDefault();
+
+                alanlariTemizle();
+
+                if (!form.reportValidity()) {
+                    return;
+                }
+
+                kaydetButonu.disabled = true;
+                kaydetButonu.textContent = "Kaydediliyor...";
+
+                try {
+                    const yanit = await fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        if (sonuc.hatalar) {
+                            hatalariGoster(sonuc.hatalar);
+                        } else {
+                            genelHataGoster(
+                                sonuc.mesaj || "İşlem sırasında bir hata oluştu."
+                            );
+                        }
+
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch {
+                    genelHataGoster(
+                        "Sunucuya ulaşılamadı. Lütfen tekrar deneyiniz."
+                    );
+                }
+                finally {
+                    kaydetButonu.disabled = false;
+
+                    kaydetButonu.textContent = duzenlemeModu
+                        ? "Değişiklikleri Kaydet"
+                        : "Ürünü Kaydet";
+                }
+            });
+
+            silButonu.addEventListener("click", async function () {
+                const id = document.getElementById("urunId").value;
+                const ad = document.getElementById("urunAdi").value;
+
+                const onay = confirm(
+                    `"${ad}" ürününü silmek istediğinize emin misiniz?`
+                );
+
+                if (!onay) {
+                    return;
+                }
+
+                silButonu.disabled = true;
+                silButonu.textContent = "Siliniyor...";
+
+                try {
+                    const formVerisi = new FormData();
+                    formVerisi.append("id", id);
+
+                    formVerisi.append(
+                        "__RequestVerificationToken",
+                        form.querySelector(
+                            'input[name="__RequestVerificationToken"]'
+                        ).value
+                    );
+
+                    const yanit = await fetch(form.dataset.deleteUrl, {
+                        method: "POST",
+                        body: formVerisi,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const sonuc = await cevabiOku(yanit);
+
+                    if (!yanit.ok) {
+                        genelHataGoster(
+                            sonuc.mesaj || "Ürün silinemedi."
+                        );
+                        return;
+                    }
+
+                    formDegisti = false;
+                    window.location.reload();
+                }
+                catch {
+                    genelHataGoster(
+                        "Silme işlemi sırasında sunucuya ulaşılamadı."
+                    );
+                }
+                finally {
+                    silButonu.disabled = false;
+                    silButonu.textContent = "Sil";
+                }
+            });
+
+            panel.addEventListener("keydown", function (olay) {
+                if (olay.key === "Escape") {
+                    paneliKapat();
+                    return;
+                }
+
+                if (olay.key !== "Tab") {
+                    return;
+                }
+
+                const odaklanabilirler = panel.querySelectorAll(
+                    'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+                );
+
+                if (odaklanabilirler.length === 0) {
+                    return;
+                }
+
+                const ilk = odaklanabilirler[0];
+                const son = odaklanabilirler[odaklanabilirler.length - 1];
+
+                if (olay.shiftKey && document.activeElement === ilk) {
+                    olay.preventDefault();
+                    son.focus();
+                }
+                else if (!olay.shiftKey && document.activeElement === son) {
+                    olay.preventDefault();
+                    ilk.focus();
+                }
+            });
+        })();
+    </script>
+}

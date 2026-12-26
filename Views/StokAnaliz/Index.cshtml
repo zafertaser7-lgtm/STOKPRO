@@ -1,0 +1,528 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.StokAnalizViewModel
+
+@{
+    ViewData["Title"] = "Akıllı Stok Analizi";
+}
+
+<style>
+    .analysis-page {
+        padding: 10px 0 30px;
+        color: #172033;
+    }
+
+    .analysis-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+        .analysis-header h2 {
+            margin: 0 0 6px;
+            font-size: 25px;
+            font-weight: 750;
+            letter-spacing: -.5px;
+        }
+
+        .analysis-header p {
+            margin: 0;
+            color: #8791a3;
+            font-size: 13px;
+        }
+
+    .analysis-date {
+        color: #8791a3;
+        font-size: 12px;
+        padding: 10px 13px;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 10px;
+    }
+
+    .analysis-cards {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .analysis-card, .analysis-panel {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 19px;
+        min-width: 0;
+    }
+
+        .analysis-card span {
+            display: block;
+            color: #8490a3;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .analysis-card strong {
+            display: block;
+            color: #243149;
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+        .analysis-card small {
+            display: block;
+            color: #a0a9b8;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+    .analysis-layout {
+        display: grid;
+        grid-template-columns: minmax(0,1.5fr) minmax(280px,1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .analysis-panel {
+        margin-bottom: 18px;
+    }
+
+        .analysis-panel h3 {
+            margin: 0;
+            color: #253149;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+    .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+        .panel-head small {
+            color: #98a2b2;
+            font-size: 11px;
+        }
+
+    .analysis-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .analysis-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 670px;
+    }
+
+        .analysis-table th {
+            text-align: left;
+            padding: 0 10px 12px;
+            border-bottom: 1px solid #eef1f5;
+            color: #98a2b2;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .analysis-table td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #f1f3f7;
+            color: #596579;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .analysis-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+    .product-name {
+        color: #334158;
+        font-weight: 700;
+    }
+
+    .muted {
+        color: #9aa4b4;
+    }
+
+    .pill {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 5px 9px;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+        .pill.kritik {
+            background: #fff0ef;
+            color: #d6534b;
+        }
+
+        .pill.uyari {
+            background: #fff5e9;
+            color: #c5862f;
+        }
+
+        .pill.normal {
+            background: #eaf8f1;
+            color: #209565;
+        }
+
+        .pill.uyuyan {
+            background: #f2edff;
+            color: #8061d5;
+        }
+
+        .pill.bilgi {
+            background: #edf4ff;
+            color: #3478df;
+        }
+
+    .battery {
+        width: 95px;
+        height: 8px;
+        background: #edf1f6;
+        border-radius: 20px;
+        overflow: hidden;
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 7px;
+    }
+
+    .battery-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: #35ad7c;
+    }
+
+        .battery-fill.medium {
+            background: #e7a344;
+        }
+
+        .battery-fill.low {
+            background: #e56a5e;
+        }
+
+    .battery-empty {
+        color: #a0a9b8;
+        font-size: 11px;
+    }
+
+    .insight-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .insight-item {
+        border: 1px solid #edf0f5;
+        border-radius: 11px;
+        padding: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .insight-item strong {
+            display: block;
+            color: #354158;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .insight-item small {
+            color: #929daf;
+            font-size: 11px;
+        }
+
+    .insight-value {
+        text-align: right;
+        color: #253149;
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: #a0a9b8;
+        font-size: 12px;
+        padding: 24px 10px;
+    }
+
+    .info-note {
+        color: #8791a3;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 13px;
+    }
+
+    .page-link {
+        color: #3478df;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+        .page-link:hover {
+            color: #1e5fc0;
+        }
+
+    @@media(max-width:1050px) {
+        .analysis-cards {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .analysis-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width:600px) {
+        .analysis-cards {
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .analysis-card {
+            padding: 14px;
+        }
+
+            .analysis-card strong {
+                font-size: 22px;
+            }
+
+        .analysis-panel {
+            padding: 15px;
+        }
+
+        .analysis-header h2 {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="analysis-page">
+    <div class="analysis-header">
+        <div>
+            <h2>Akıllı Stok Analizi</h2>
+            <p>Son 30 günlük gerçek stok çıkışlarına göre tüketim ve yenileme önerileri.</p>
+        </div>
+        <div class="analysis-date">Son güncelleme: @Model.AnalizTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+    </div>
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+
+    <div class="analysis-cards">
+        <div class="analysis-card">
+            <span>Analiz Edilen Ürün</span>
+            <strong>@Model.ToplamUrun</strong>
+            <small>Sistemdeki ürün çeşitleri</small>
+        </div>
+        <div class="analysis-card">
+            <span>Kritik Ürün</span>
+            <strong>@Model.KritikUrunSayisi</strong>
+            <small>7 gün veya daha kısa sürede tükenebilir</small>
+        </div>
+        <div class="analysis-card">
+            <span>Uyuyan Stok</span>
+            <strong>@Model.UyuyanUrunSayisi</strong>
+            <small>60 günden uzun süredir çıkışı yok</small>
+        </div>
+        <div class="analysis-card">
+            <span>Yenileme Önerisi</span>
+            <strong>@Model.SiparisOnerisiSayisi</strong>
+            <small>Toplam önerilen miktar: @Model.ToplamOnerilenAdet adet</small>
+        </div>
+    </div>
+
+    <div class="analysis-layout">
+        <section class="analysis-panel">
+            <div class="panel-head">
+                <h3>Ürün Bazında Stok Pili</h3>
+                <small>30 günlük tüketim hedefi</small>
+            </div>
+
+            <div class="analysis-table-wrap">
+                <table class="analysis-table">
+                    <thead>
+                        <tr>
+                            <th>ÜRÜN</th>
+                            <th>MEVCUT STOK</th>
+                            <th>30 GÜN ÇIKIŞ</th>
+                            <th>TAHMİNİ KALAN</th>
+                            <th>STOK PİLİ</th>
+                            <th>DURUM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var urun in Model.Urunler)
+                        {
+                            var pilSinifi = !urun.StokPiliYuzdesi.HasValue ? "" :
+                            urun.StokPiliYuzdesi.Value <= 25 ? "low" :
+                            urun.StokPiliYuzdesi.Value <= 60 ? "medium" : "";
+                            <tr>
+                                <td>
+                                    <a asp-controller="UrunYonetim" asp-action="Index" class="product-name">@urun.UrunAdi</a>
+                                    <div class="muted">#@urun.UrunId · @urun.TedarikciAdi</div>
+                                </td>
+                                <td>@urun.StokMiktari</td>
+                                <td>@urun.Son30GunCikisAdedi</td>
+                                <td>
+                                    @if (urun.TahminiTukenmeGunu.HasValue)
+                                    {
+                                        <strong>@urun.TahminiTukenmeGunu gün</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">Yeterli veri yok</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (urun.StokPiliYuzdesi.HasValue)
+                                    {
+                                        <span class="battery"><span class="battery-fill @pilSinifi" style="display:block;width:@(urun.StokPiliYuzdesi.Value)%"></span></span>
+                                        <span class="muted">%@urun.StokPiliYuzdesi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="battery-empty">Hesaplanamadı</span>
+                                    }
+                                </td>
+                                <td><span class="pill @urun.DurumCss">@urun.Durum</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Urunler.Any())
+            {
+                <div class="empty-state">Analiz edilecek ürün bulunamadı.</div>
+            }
+        </section>
+
+        <section class="analysis-panel">
+            <div class="panel-head">
+                <h3>Akıllı Yenileme Önerileri</h3>
+                <small>30 günlük hedef stok</small>
+            </div>
+
+            @if (Model.SiparisOnerileri.Any())
+            {
+                <div class="insight-list">
+                    @foreach (var urun in Model.SiparisOnerileri.Take(8))
+                    {
+                        <div class="insight-item">
+                            <div>
+                                <strong>@urun.UrunAdi</strong>
+                                <small>Mevcut: @urun.StokMiktari · Tedarikçi: @urun.TedarikciAdi</small>
+                            </div>
+                            <div class="insight-value">
+                                <div>+@urun.OnerilenSiparisAdedi adet</div>
+                                @if (urun.TedarikciId.HasValue)
+                                {
+                                    <a asp-controller="AkilliSiparisTaslagi" asp-action="TedarikciCsv" asp-route-id="@urun.TedarikciId" class="page-link" style="display:inline-block;margin-top:7px">Taslak indir ↓</a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">Yeterli tüketim verisine göre yenileme önerisi bulunmuyor.</div>
+            }
+
+            <p class="info-note">Öneriler otomatik satın alma siparişi oluşturmaz. Son 30 günlük tüm stok çıkışlarının ortalamasına göre, yaklaşık 30 günlük stok seviyesine ulaşmak için hesaplanır. Bu değer bir satın alma taslağıdır; sipariş otomatik oluşturulmaz.</p>
+        </section>
+    </div>
+
+    <section class="analysis-panel">
+        <div class="panel-head">
+            <h3>Kritik Stoklar</h3>
+            <small>@Model.KritikUrunSayisi ürün</small>
+        </div>
+        @if (Model.KritikUrunler.Any())
+        {
+            <div class="insight-list">
+                @foreach (var urun in Model.KritikUrunler.Take(10))
+                {
+                    <div class="insight-item">
+                        <div>
+                            <strong>@urun.UrunAdi</strong>
+                            <small>Mevcut stok: @urun.StokMiktari · Son 30 gün çıkış: @urun.Son30GunCikisAdedi</small>
+                        </div>
+                        <div class="insight-value">
+                            @if (urun.TahminiTukenmeGunu.HasValue)
+                            {
+                                <span>@urun.TahminiTukenmeGunu gün</span>
+                            }
+                            else
+                            {
+                                <span>Stok yok</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">Kritik seviyede ürün bulunmuyor.</div>
+        }
+    </section>
+
+    <section class="analysis-panel">
+        <div class="panel-head">
+            <h3>Uyuyan Stok Radarı</h3>
+            <small>@Model.UyuyanUrunSayisi ürün</small>
+        </div>
+        @if (Model.UyuyanUrunler.Any())
+        {
+            <div class="analysis-table-wrap">
+                <table class="analysis-table">
+                    <thead>
+                        <tr>
+                            <th>ÜRÜN</th>
+                            <th>MEVCUT STOK</th>
+                            <th>SON ÇIKIŞ TARİHİ</th>
+                            <th>KAYITLI FİYATLA STOK DEĞERİ</th>
+                            <th>TEDARİKÇİ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var urun in Model.UyuyanUrunler)
+                        {
+                            <tr>
+                                <td class="product-name">@urun.UrunAdi</td>
+                                <td>@urun.StokMiktari</td>
+                                <td>@urun.SonCikisTarihi?.ToString("dd.MM.yyyy")</td>
+                                <td>@urun.StokDegeri.ToString("N2") ₺</td>
+                                <td>@urun.TedarikciAdi</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">60 günden uzun süredir çıkışı olmayan stok bulunmuyor.</div>
+        }
+        <p class="info-note">Çıkış kaydı hiç olmayan yeni ürünler, yanlışlıkla uyuyan stok olarak sınıflandırılmaz. Stok değeri, ürün kartındaki mevcut fiyat alanı üzerinden hesaplanır.</p>
+    </section>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:15px;">
+        <a asp-controller="Home" asp-action="Index" class="page-link">← Genel Bakış'a dön</a>
+    </div>
+</div>

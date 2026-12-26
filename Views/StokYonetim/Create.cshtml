@@ -1,0 +1,286 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.StokHareketiOlusturViewModel
+
+@{
+    ViewData["Title"] = "Yeni Stok İşlemi";
+}
+
+<style>
+    .sh-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 28px;
+        color: #172033;
+    }
+
+    .sh-header {
+        margin-bottom: 25px;
+    }
+
+        .sh-header h2 {
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .sh-header p {
+            color: #7b8495;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .sh-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(250px, .8fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .sh-card {
+        background: white;
+        border: 1px solid #e8ebf1;
+        border-radius: 14px;
+        padding: 25px;
+    }
+
+        .sh-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 22px;
+        }
+
+    .sh-field {
+        margin-bottom: 21px;
+    }
+
+        .sh-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+    .sh-control {
+        width: 100%;
+        height: 46px;
+        border: 1px solid #dfe4ec;
+        border-radius: 9px;
+        padding: 0 13px;
+        background: #fff;
+        color: #263247;
+        outline: none;
+        font-size: 14px;
+    }
+
+        .sh-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+        }
+
+    textarea.sh-control {
+        height: 100px;
+        padding: 12px;
+        resize: vertical;
+    }
+
+    .sh-radio-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .sh-radio {
+        border: 1px solid #e1e6ee;
+        border-radius: 10px;
+        padding: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+        .sh-radio:has(input:checked) {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .sh-radio input {
+            accent-color: #2563eb;
+        }
+
+    .sh-info {
+        background: #f8fafc;
+        border: 1px solid #e9edf3;
+        padding: 18px;
+        border-radius: 11px;
+        margin-bottom: 20px;
+    }
+
+        .sh-info strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .sh-info p {
+            font-size: 13px;
+            color: #7b8495;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+    .sh-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .sh-btn {
+        border: 0;
+        border-radius: 9px;
+        padding: 12px 19px;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .sh-primary {
+        background: #2563eb;
+        color: white;
+    }
+
+        .sh-primary:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+    .sh-secondary {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .sh-validation {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+    }
+
+    @@media(max-width: 750px) {
+        .sh-page {
+            padding: 15px;
+        }
+
+        .sh-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="sh-page">
+
+    <div class="sh-header">
+        <h2>Yeni Stok İşlemi</h2>
+        <p>Ürünleriniz için stok girişi veya stok çıkışı gerçekleştirin.</p>
+    </div>
+
+    <form asp-controller="StokYonetim"
+          asp-action="Create"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div class="sh-layout">
+
+            <div class="sh-card">
+                <h4>İşlem Bilgileri</h4>
+
+                <div class="sh-field">
+                    <label>Hareket Türü</label>
+
+                    <div class="sh-radio-group">
+                        <label class="sh-radio">
+                            <input type="radio"
+                                   name="HareketTuru"
+                                   value="Giriş"
+                                   checked="@(Model.HareketTuru == "Giriş")" />
+                            <span style="color:#16a34a;">↗ Stok Girişi</span>
+                        </label>
+
+                        <label class="sh-radio">
+                            <input type="radio"
+                                   name="HareketTuru"
+                                   value="Çıkış"
+                                   checked="@(Model.HareketTuru == "Çıkış")" />
+                            <span style="color:#dc2626;">↘ Stok Çıkışı</span>
+                        </label>
+                    </div>
+
+                    <span asp-validation-for="HareketTuru" class="sh-validation"></span>
+                </div>
+
+                <div class="sh-field">
+                    <label asp-for="UrunId">Ürün Seçimi</label>
+
+                    <select asp-for="UrunId"
+                            asp-items="ViewBag.Urunler"
+                            class="sh-control">
+                        <option value="">Ürün seçiniz</option>
+                    </select>
+
+                    <span asp-validation-for="UrunId" class="sh-validation"></span>
+                </div>
+
+                <div class="sh-field">
+                    <label asp-for="Miktar">İşlem Miktarı</label>
+
+                    <input asp-for="Miktar"
+                           type="number"
+                           min="1"
+                           class="sh-control"
+                           placeholder="Örn. 20" />
+
+                    <span asp-validation-for="Miktar" class="sh-validation"></span>
+                </div>
+
+                <div class="sh-field">
+                    <label asp-for="Aciklama">Açıklama (İsteğe Bağlı)</label>
+
+                    <textarea asp-for="Aciklama"
+                              class="sh-control"
+                              placeholder="Stok işlemiyle ilgili açıklama yazabilirsiniz..."></textarea>
+
+                    <span asp-validation-for="Aciklama" class="sh-validation"></span>
+                </div>
+
+                <div class="sh-actions">
+                    <a asp-action="Index" class="sh-btn sh-secondary">Vazgeç</a>
+                    <button type="submit" class="sh-btn sh-primary">İşlemi Kaydet</button>
+                </div>
+            </div>
+
+            <div class="sh-card">
+                <h4>İşlem Bilgilendirmesi</h4>
+
+                <div class="sh-info">
+                    <strong style="color:#16a34a;">Stok Girişi</strong>
+                    <p>Seçilen ürünün mevcut stok miktarına belirttiğiniz miktar eklenir.</p>
+                </div>
+
+                <div class="sh-info">
+                    <strong style="color:#dc2626;">Stok Çıkışı</strong>
+                    <p>Seçilen ürünün stok miktarından belirttiğiniz miktar düşülür. Yetersiz stok durumunda işlem gerçekleştirilmez.</p>
+                </div>
+
+                <div class="sh-info">
+                    <strong>İşlem Geçmişi</strong>
+                    <p>Her işlem tarih, önceki stok, sonraki stok ve işlem nedeni bilgileriyle kayıt altına alınır.</p>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>

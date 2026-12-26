@@ -1,0 +1,68 @@
+﻿@model StokSiparisYonetim.Api.Models.Tedarikci
+
+@{
+    ViewData["Title"] = "Yeni Tedarikçi";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Yeni Tedarikçi Ekle</h2>
+        <p>Yeni tedarikçinin firma ve iletişim bilgilerini girin.</p>
+    </div>
+</div>
+
+<div class="liste-karti">
+    <form asp-action="Create" method="post" class="urun-formu">
+
+        <div asp-validation-summary="All"
+             class="dogrulama-ozeti"></div>
+
+        <div class="form-grup">
+            <label asp-for="FirmaAdi">Firma Adı</label>
+
+            <input asp-for="FirmaAdi"
+                   type="text"
+                   placeholder="Örnek: ABC Teknoloji Ltd." />
+
+            <span asp-validation-for="FirmaAdi"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-iki-kolon">
+
+            <div class="form-grup">
+                <label asp-for="Telefon">Telefon</label>
+
+                <input asp-for="Telefon"
+                       type="tel"
+                       placeholder="Örnek: 0232 000 00 00" />
+
+                <span asp-validation-for="Telefon"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="Email">E-posta</label>
+
+                <input asp-for="Email"
+                       type="email"
+                       placeholder="firma@ornek.com" />
+
+                <span asp-validation-for="Email"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+        </div>
+
+        <div class="form-alt">
+            <a asp-action="Index" class="temizle-buton">
+                Vazgeç
+            </a>
+
+            <button type="submit" class="ana-buton">
+                Tedarikçiyi Kaydet
+            </button>
+        </div>
+
+    </form>
+</div>

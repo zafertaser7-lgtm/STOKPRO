@@ -1,0 +1,41 @@
+﻿# Derleme dosyaları
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test ve rapor çıktıları
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Yayın dosyaları
+publish/
+artifacts/
+
+# Log dosyaları
+*.log
+
+# Yerel ve hassas ayarlar
+appsettings.Development.json
+secrets.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Yerel Visual Studio ayarları
+*.csproj.user
+
+# Yerel veritabanı ve bağlantı ayarları
+appsettings.Development.json
+
+# Gereksiz kişisel SQL dosyası
+identity-kontrol.sql

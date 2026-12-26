@@ -1,0 +1,193 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.KullaniciYonetimViewModel
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<style>
+    .kullanici-sayfa { padding: 28px; }
+    .sayfa-baslik { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:25px; }
+    .sayfa-baslik h2 { font-size:25px; font-weight:750; color:#17243b; margin:0 0 6px; }
+    .sayfa-baslik p { color:#8490a3; margin:0; font-size:14px; }
+    .ana-buton { background:#2563eb; color:white; padding:11px 17px; border-radius:9px; text-decoration:none; font-weight:600; }
+    .ana-buton:hover { background:#1d4ed8; color:white; }
+    .liste-karti { background:white; border:1px solid #e8edf4; border-radius:14px; overflow:hidden; }
+    .liste-ust { padding:19px 22px; border-bottom:1px solid #edf0f5; font-weight:700; color:#26344b; }
+    .tablo-alan { overflow-x:auto; }
+    .kullanici-tablo { width:100%; border-collapse:collapse; min-width:720px; }
+    .kullanici-tablo th { background:#f8fafc; color:#8490a3; font-size:12px; text-transform:uppercase; letter-spacing:.4px; padding:14px 20px; text-align:left; }
+    .kullanici-tablo td { padding:16px 20px; border-top:1px solid #f0f2f6; color:#344158; font-size:14px; }
+    .rol { display:inline-block; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:700; background:#eaf1ff; color:#2563eb; }
+    .rol.admin { background:#f1eafe; color:#7c3aed; }
+    .durum { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; }
+    .durum::before { content:""; width:7px; height:7px; border-radius:50%; background:#16a34a; }
+    .durum.pasif::before { background:#dc2626; }
+    .durum.pasif { color:#dc2626; }
+    .durum.aktif { color:#15803d; }
+    .islem-formu { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .islem-formu select { border:1px solid #dce2eb; border-radius:7px; padding:7px; font-size:12px; }
+    .mini-buton { border:0; border-radius:7px; padding:8px 10px; font-size:12px; font-weight:650; cursor:pointer; background:#edf3ff; color:#2458bd; }
+    .mini-buton.pasif-buton { background:#fff0f0; color:#c24141; }
+    .uyari { padding:13px 16px; border-radius:9px; margin-bottom:16px; font-size:14px; }
+    .basari { background:#ecfdf3; color:#15803d; }
+    .hata { background:#fff1f2; color:#be123c; }
+    .bos { text-align:center; padding:35px; color:#8490a3; }
+    @@media(max-width:700px) {
+        .kullanici-sayfa { padding:16px; }
+        .sayfa-baslik { align-items:flex-start; flex-direction:column; }
+    }
+    /* Koyu tema - kullanıcı rol ve hesap durumları */
+    html[data-sp-theme="dark"] .kullanici-sayfa .sayfa-baslik h2 {
+        color: #f1f5fb;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .liste-karti {
+        background: #202938;
+        border-color: #354154;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .liste-ust {
+        color: #e5eaf2;
+        border-color: #39465a;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-tablo th {
+        background: #293648;
+        color: #aebbd0;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-tablo td {
+        color: #d0d8e5;
+        border-color: #39465a;
+    }
+
+        html[data-sp-theme="dark"] .kullanici-tablo td strong {
+            color: #f1f5fb;
+        }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .durum.aktif {
+        color: #86efac;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .durum.pasif {
+        color: #fca5a5;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .durum.aktif::before {
+        background: #4ade80;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .durum.pasif::before {
+        background: #f87171;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .rol {
+        background: #1e3a66;
+        color: #93c5fd;
+    }
+
+        html[data-sp-theme="dark"] .kullanici-sayfa .rol.admin {
+            background: #39265f;
+            color: #c4a5ff;
+        }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .islem-formu select {
+        background: #182231;
+        color: #e5eaf2;
+        border-color: #455268;
+    }
+
+    html[data-sp-theme="dark"] .kullanici-sayfa .bos {
+        color: #a0adbf;
+    }
+</style>
+
+<div class="kullanici-sayfa">
+    <div class="sayfa-baslik">
+        <div>
+            <h2>Kullanıcı Yönetimi</h2>
+            <p>Sistem kullanıcılarını, rollerini ve erişim durumlarını yönetin.</p>
+        </div>
+        <a asp-action="PersonelOlustur" class="ana-buton">
+            + Yeni Kullanıcı
+        </a>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="uyari basari">@TempData["Basari"]</div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="uyari hata">@TempData["Hata"]</div>
+    }
+
+    <div class="liste-karti">
+        <div class="liste-ust">
+            Sistemdeki Kullanıcılar (@Model.Kullanicilar.Count)
+        </div>
+
+        <div class="tablo-alan">
+            <table class="kullanici-tablo">
+                <thead>
+                    <tr>
+                        <th>E-posta</th>
+                        <th>Rol</th>
+                        <th>Durum</th>
+                        <th>Rol İşlemi</th>
+                        <th>Hesap İşlemi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Kullanicilar.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="bos">Henüz kullanıcı bulunmuyor.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var kullanici in Model.Kullanicilar)
+                        {
+                            <tr>
+                                <td><strong>@kullanici.Email</strong></td>
+                                <td>
+                                    <span class="rol @(kullanici.Rol == "Admin" ? "admin" : "")">
+                                        @kullanici.Rol
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="durum @(kullanici.AktifMi ? "aktif" : "pasif")">
+                                        @(kullanici.AktifMi ? "Aktif" : "Pasif")
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="RolDegistir" method="post" class="islem-formu">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="kullaniciId" value="@kullanici.Id" />
+                                        <select name="yeniRol">
+                                            <option value="Personel" selected="@(kullanici.Rol == "Personel")">Personel</option>
+                                            <option value="Admin" selected="@(kullanici.Rol == "Admin")">Admin</option>
+                                        </select>
+                                        <button type="submit" class="mini-buton">Kaydet</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form asp-action="DurumDegistir" method="post"
+                                          onsubmit="return confirm('Kullanıcı durumunu değiştirmek istiyor musunuz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="kullaniciId" value="@kullanici.Id" />
+                                        <button type="submit" class="mini-buton @(kullanici.AktifMi ? "pasif-buton" : "")">
+                                            @(kullanici.AktifMi ? "Pasife Al" : "Aktifleştir")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,273 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.DepoHaritasiViewModel
+@{
+    ViewData["Title"] = "Canlı Depo Haritası";
+}
+<style>
+    .warehouse-page {
+        padding: 12px 0 30px;
+        color: #172033
+    }
+
+    .warehouse-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 20px
+    }
+
+        .warehouse-head h2 {
+            font-size: 24px;
+            margin: 0 0 5px
+        }
+
+        .warehouse-head p {
+            margin: 0;
+            color: #8791a3;
+            font-size: 13px
+        }
+
+    .warehouse-card, .warehouse-form {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 19px;
+        margin-bottom: 18px
+    }
+
+    .warehouse-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 12px
+    }
+
+    .rack {
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        padding: 14px;
+        min-height: 130px;
+        position: relative
+    }
+
+        .rack.normal {
+            background: #effaf4;
+            border-color: #d7f0e2
+        }
+
+        .rack.dusuk {
+            background: #fff8e9;
+            border-color: #f7e6bd
+        }
+
+        .rack.bos {
+            background: #fff0ef;
+            border-color: #f4d8d5
+        }
+
+    .rack-code {
+        font-size: 12px;
+        font-weight: 800;
+        color: #26344c
+    }
+
+    .rack-product {
+        font-size: 12px;
+        font-weight: 700;
+        margin: 10px 0 4px;
+        overflow-wrap: anywhere
+    }
+
+    .rack-sub {
+        font-size: 11px;
+        color: #8791a3
+    }
+
+    .rack-progress {
+        height: 7px;
+        border-radius: 20px;
+        background: rgba(30,50,80,.1);
+        overflow: hidden;
+        margin-top: 12px
+    }
+
+        .rack-progress span {
+            height: 100%;
+            display: block;
+            background: #2da36f
+        }
+
+    .rack.dusuk .rack-progress span {
+        background: #dfa13d
+    }
+
+    .rack.bos .rack-progress span {
+        background: #d45a52
+    }
+
+    .warehouse-legend {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        color: #68758a;
+        font-size: 11px;
+        margin-top: 15px
+    }
+
+    .legend-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 5px
+    }
+
+    .warehouse-form form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 10px;
+        align-items: end
+    }
+
+    .warehouse-form label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #68758a;
+        margin-bottom: 5px
+    }
+
+    .warehouse-form input, .warehouse-form select {
+        width: 100%;
+        border: 1px solid #dfe5ed;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 12px
+    }
+
+    .warehouse-btn {
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        padding: 11px 15px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer
+    }
+
+    .warehouse-table {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+        .warehouse-table td, .warehouse-table th {
+            padding: 10px;
+            border-bottom: 1px solid #edf0f5;
+            text-align: left;
+            font-size: 12px
+        }
+
+    .warehouse-note {
+        font-size: 11px;
+        line-height: 1.6;
+        color: #8791a3;
+        margin-top: 14px
+    }
+
+    @@media(max-width:900px) {
+        .warehouse-grid {
+            grid-template-columns: repeat(3,minmax(0,1fr))
+        }
+
+        .warehouse-form form {
+            grid-template-columns: repeat(2,minmax(0,1fr))
+        }
+    }
+
+    @@media(max-width:600px) {
+        .warehouse-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 8px
+        }
+
+        .rack {
+            padding: 10px;
+            min-height: 120px
+        }
+
+        .warehouse-form form {
+            grid-template-columns: 1fr
+        }
+
+        .warehouse-head h2 {
+            font-size: 21px
+        }
+    }
+</style>
+<div class="warehouse-page">
+    <div class="warehouse-head"><div><h2>Canlı Depo Haritası</h2><p>Raf renkleri ürünlerin güncel stok miktarına göre hesaplanır.</p></div><div class="warehouse-legend"><span><i class="legend-dot" style="background:#2da36f"></i>Normal doluluk</span><span><i class="legend-dot" style="background:#dfa13d"></i>Düşük doluluk</span><span><i class="legend-dot" style="background:#d45a52"></i>Boş stok</span></div></div>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+
+    <section class="warehouse-card">
+        <h3 style="font-size:15px;margin:0 0 16px">Depo Rafları</h3>
+        @if (Model.Raflar.Any())
+        {
+            <div class="warehouse-grid">
+                @foreach (var raf in Model.Raflar)
+                {
+                    <article class="rack @raf.Durum">
+                        <div class="rack-code">BÖLÜM @raf.Bolum · RAF @raf.RafKodu</div>
+                        <div class="rack-product">@raf.UrunAdi</div>
+                        <div class="rack-sub">@raf.MevcutStok / @raf.Kapasite adet · %@raf.DolulukYuzdesi</div>
+                        <div class="rack-progress"><span style="width:@raf.DolulukYuzdesi%"></span></div>
+                        <div class="rack-sub" style="margin-top:8px"><a asp-controller="UrunZamanTuneli" asp-action="Index" asp-route-id="@raf.UrunId">Ürün geçmişi</a></div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p style="color:#8791a3;font-size:13px">Henüz raf konumu tanımlanmamış. Aşağıdaki formdan ürünleri raflara atayabilirsin.</p>
+        }
+        <p class="warehouse-note">Bu sürümde her ürün tek bir rafa atanır. Raf kapasitesi görsel doluluk hesabında kullanılır; mevcut stok miktarı doğrudan ürün kartından okunur. Raflar arası miktar bölüştürme ve çoklu depo transferi bu sürümün kapsamında değildir.</p>
+    </section>
+
+    <section class="warehouse-form">
+        <h3 style="font-size:15px;margin:0 0 15px">Ürünü Rafa Ata / Güncelle</h3>
+        <form asp-action="RafAta" method="post">
+            @Html.AntiForgeryToken()
+            <div><label>Ürün</label><select name="UrunId" asp-items="Model.UrunSecenekleri" required><option value="">Ürün seçin</option></select></div>
+            <div><label>Bölüm</label><input name="Bolum" value="A" maxlength="40" required /></div>
+            <div><label>Raf kodu</label><input name="RafKodu" placeholder="A-01" maxlength="20" required /></div>
+            <div><label>Kapasite</label><input name="Kapasite" type="number" min="1" value="100" required /></div>
+            <button class="warehouse-btn" type="submit">Rafı Kaydet</button>
+        </form>
+    </section>
+
+    @if (Model.Raflar.Any())
+    {
+        <section class="warehouse-card">
+            <h3 style="font-size:15px;margin:0 0 12px">Raf Atamaları</h3>
+            <div style="overflow-x:auto">
+                <table class="warehouse-table">
+                    <thead><tr><th>Ürün</th><th>Konum</th><th>Stok</th><th>İşlem</th></tr></thead>
+                    <tbody>
+                        @foreach (var raf in Model.Raflar)
+                        {
+                            <tr><td>@raf.UrunAdi</td><td>@raf.Bolum / @raf.RafKodu</td><td>@raf.MevcutStok</td><td><form asp-action="RafKaldir" method="post" onsubmit="return confirm('Bu raf atamasını kaldırmak istiyor musunuz?')">@Html.AntiForgeryToken()<input type="hidden" name="urunId" value="@raf.UrunId" /><button type="submit" class="warehouse-btn" style="background:#e9eef5;color:#344258">Kaldır</button></form></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>

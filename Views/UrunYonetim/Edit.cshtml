@@ -1,0 +1,128 @@
+﻿@model StokSiparisYonetim.Api.Models.Urun
+
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Ürün Bilgilerini Düzenle</h2>
+        <p>Ürün bilgilerini ve mevcut stok miktarını güncelleyebilirsiniz.</p>
+    </div>
+
+    <a asp-controller="UrunYonetim"
+       asp-action="Index"
+       class="temizle-buton">
+        Ürün Listesine Dön
+    </a>
+</div>
+
+<div class="liste-karti">
+
+    <form asp-controller="UrunYonetim"
+          asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="urun-formu">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All"
+             class="dogrulama-ozeti">
+        </div>
+
+        <div class="form-grup">
+            <label asp-for="UrunAdi">Ürün Adı</label>
+
+            <input asp-for="UrunAdi"
+                   type="text"
+                   placeholder="Ürün adını giriniz" />
+
+            <span asp-validation-for="UrunAdi"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-grup">
+            <label asp-for="Aciklama">Ürün Açıklaması</label>
+
+            <textarea asp-for="Aciklama"
+                      rows="4"
+                      placeholder="Ürün açıklamasını giriniz..."></textarea>
+
+            <span asp-validation-for="Aciklama"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-iki-kolon">
+
+            <div class="form-grup">
+                <label asp-for="Fiyat">Ürün Fiyatı (₺)</label>
+
+                <input asp-for="Fiyat"
+                       type="number"
+                       min="0.01"
+                       step="0.01" />
+
+                <span asp-validation-for="Fiyat"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="StokMiktari">Stok Miktarı</label>
+
+                <input asp-for="StokMiktari"
+                       type="number"
+                       min="0"
+                       step="1" />
+
+                <span asp-validation-for="StokMiktari"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+        </div>
+
+        <div class="form-iki-kolon">
+
+            <div class="form-grup">
+                <label asp-for="KategoriId">Kategori</label>
+
+                <select asp-for="KategoriId"
+                        asp-items="ViewBag.Kategoriler">
+                    <option value="0">Kategori seçiniz</option>
+                </select>
+
+                <span asp-validation-for="KategoriId"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="TedarikciId">Tedarikçi</label>
+
+                <select asp-for="TedarikciId"
+                        asp-items="ViewBag.Tedarikciler">
+                    <option value="0">Tedarikçi seçiniz</option>
+                </select>
+
+                <span asp-validation-for="TedarikciId"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+        </div>
+
+        <div class="form-alt">
+
+            <a asp-controller="UrunYonetim"
+               asp-action="Index"
+               class="temizle-buton">
+                Vazgeç
+            </a>
+
+            <button type="submit" class="ana-buton">
+                Değişiklikleri Kaydet
+            </button>
+
+        </div>
+
+    </form>
+
+</div>

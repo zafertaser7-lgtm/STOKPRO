@@ -1,0 +1,1043 @@
+﻿@model StokSiparisYonetim.Api.ViewModels.AnaSayfaViewModel
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+
+    // Grafikler mevcut veritabanı özetlerinden hesaplanır.
+    var aktifSiparisToplami = Model.BekleyenSiparis + Model.HazirlananSiparis + Model.TamamlananSiparis;
+
+    var bekleyenOran = aktifSiparisToplami > 0
+        ? Math.Round((double)Model.BekleyenSiparis / aktifSiparisToplami * 100, 1)
+        : 0;
+
+    var hazirlananOran = aktifSiparisToplami > 0
+        ? Math.Round((double)Model.HazirlananSiparis / aktifSiparisToplami * 100, 1)
+        : 0;
+
+    var tamamlananOran = aktifSiparisToplami > 0
+        ? Math.Round((double)Model.TamamlananSiparis / aktifSiparisToplami * 100, 1)
+        : 0;
+
+    var kritikStokOrani = Model.ToplamUrun > 0
+        ? Math.Round((double)Model.KritikStokSayisi / Model.ToplamUrun * 100, 1)
+        : 0;
+}
+
+<style>
+    .dashboard {
+        padding: 10px 0 30px;
+        color: #172033;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+        .dashboard-header h2 {
+            font-size: 25px;
+            font-weight: 750;
+            margin: 0 0 6px;
+            letter-spacing: -.5px;
+        }
+
+        .dashboard-header p {
+            color: #8791a3;
+            margin: 0;
+            font-size: 13px;
+        }
+
+    .dashboard-header-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .analysis-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 15px;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #fff;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+        .analysis-button:hover {
+            background: #1e5fc0;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    .dashboard-date {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        padding: 11px 16px;
+        border-radius: 10px;
+        color: #596579;
+        font-size: 13px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 21px;
+        min-width: 0;
+        transition: .2s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(20, 35, 60, .06);
+        }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .stat-label {
+        color: #8490a3;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .stat-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .icon-blue {
+        background: #edf4ff;
+        color: #3478df;
+    }
+
+    .icon-green {
+        background: #eaf8f1;
+        color: #20a36b;
+    }
+
+    .icon-orange {
+        background: #fff4e8;
+        color: #e89532;
+    }
+
+    .icon-purple {
+        background: #f2edff;
+        color: #8061d5;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 750;
+        letter-spacing: -.7px;
+        margin-bottom: 5px;
+        color: #202b40;
+    }
+
+    .stat-description {
+        font-size: 12px;
+        color: #a0a9b8;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .panel {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 21px;
+        min-width: 0;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0;
+        color: #253149;
+    }
+
+    .panel-link {
+        color: #3478df;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+        .panel-link:hover {
+            color: #1e5fc0;
+        }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .data-table th {
+            color: #98a2b2;
+            font-size: 11px;
+            font-weight: 650;
+            text-align: left;
+            padding: 0 10px 13px;
+            white-space: nowrap;
+            border-bottom: 1px solid #f0f2f6;
+        }
+
+        .data-table td {
+            padding: 14px 10px;
+            font-size: 12px;
+            color: #566176;
+            border-bottom: 1px solid #f2f4f7;
+            white-space: nowrap;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .order-number {
+        color: #3478df;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-beklemede {
+        background: #fff4e5;
+        color: #c27a20;
+    }
+
+    .status-hazirlaniyor {
+        background: #edf4ff;
+        color: #3478df;
+    }
+
+    .status-tamamlandi {
+        background: #eaf8f1;
+        color: #209565;
+    }
+
+    .status-iptal {
+        background: #fff0f0;
+        color: #d34d4d;
+    }
+
+    .stock-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stock-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f0f2f6;
+    }
+
+        .stock-item:last-child {
+            border-bottom: none;
+        }
+
+    .stock-name {
+        font-size: 12px;
+        font-weight: 650;
+        color: #39445a;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .stock-subtitle {
+        color: #a0a9b8;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .stock-count {
+        min-width: 34px;
+        text-align: center;
+        padding: 6px 9px;
+        background: #fff1ef;
+        color: #d85c4e;
+        border-radius: 8px;
+        font-weight: 750;
+        font-size: 12px;
+    }
+
+    .movement-type {
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .movement-in {
+        color: #1b9b68;
+    }
+
+    .movement-out {
+        color: #dc6559;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .summary-item {
+        background: #f8faff;
+        border: 1px solid #edf1f8;
+        border-radius: 11px;
+        padding: 15px;
+    }
+
+        .summary-item span {
+            display: block;
+            color: #8a96a9;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .summary-item strong {
+            font-size: 22px;
+            color: #26344c;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 25px 10px;
+        color: #a0a9b8;
+        font-size: 12px;
+    }
+
+    .stock-value-panel {
+        background: #172b4d;
+        color: #fff;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .stock-value-panel span {
+            display: block;
+            color: #b5c4dc;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stock-value-panel strong {
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+    .stock-value-icon {
+        font-size: 28px;
+        color: #a9c7ff;
+    }
+
+    /* Akıllı yönetim paneli */
+    .smart-dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .action-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .action-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        border: 1px solid #edf0f5;
+        border-radius: 11px;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+        .action-item:hover {
+            border-color: #d7e4f8;
+            background: #f9fbff;
+            transform: translateY(-1px);
+        }
+
+    .action-icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .action-icon-red {
+        background: #fff0ef;
+        color: #d6534b;
+    }
+
+    .action-icon-orange {
+        background: #fff5e9;
+        color: #d28a2f;
+    }
+
+    .action-icon-green {
+        background: #eaf8f1;
+        color: #209565;
+    }
+
+    .action-copy {
+        min-width: 0;
+        flex: 1;
+    }
+
+        .action-copy strong {
+            display: block;
+            color: #354158;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .action-copy small {
+            display: block;
+            color: #929daf;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+    .action-arrow {
+        color: #a1adbd;
+        font-size: 17px;
+    }
+
+    .chart-caption {
+        color: #98a2b2;
+        font-size: 11px;
+        margin: -10px 0 18px;
+    }
+
+    .order-distribution {
+        height: 13px;
+        display: flex;
+        overflow: hidden;
+        background: #eef1f6;
+        border-radius: 20px;
+        margin-bottom: 18px;
+    }
+
+    .distribution-segment {
+        height: 100%;
+        min-width: 0;
+    }
+
+    .distribution-pending {
+        background: #e7a344;
+    }
+
+    .distribution-preparing {
+        background: #4f8de8;
+    }
+
+    .distribution-completed {
+        background: #35ad7c;
+    }
+
+    .chart-legend {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 21px;
+    }
+
+    .legend-item {
+        min-width: 0;
+    }
+
+    .legend-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #8792a4;
+        font-size: 10px;
+        margin-bottom: 5px;
+        white-space: nowrap;
+    }
+
+    .legend-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: 0 0 7px;
+    }
+
+    .legend-item strong {
+        color: #28364d;
+        font-size: 17px;
+    }
+
+    .risk-summary {
+        padding-top: 16px;
+        border-top: 1px solid #f0f2f6;
+    }
+
+    .risk-summary-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: #8792a4;
+        font-size: 11px;
+        margin-bottom: 9px;
+    }
+
+    .risk-track, .stock-battery-track {
+        height: 7px;
+        overflow: hidden;
+        background: #edf1f6;
+        border-radius: 20px;
+    }
+
+    .risk-fill {
+        height: 100%;
+        background: #e56a5e;
+        border-radius: 20px;
+        transition: width .3s ease;
+    }
+
+    .stock-battery {
+        margin-top: 8px;
+        width: 120px;
+        max-width: 100%;
+    }
+
+    .stock-battery-track {
+        height: 5px;
+    }
+
+    .stock-battery-fill {
+        height: 100%;
+        background: #e56a5e;
+        border-radius: 20px;
+    }
+
+    .stock-battery-label {
+        color: #a0a9b8;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .smart-note {
+        color: #9aa4b4;
+        font-size: 10px;
+        line-height: 1.5;
+        margin-top: 14px;
+    }
+
+    @@media (max-width: 1100px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-grid, .smart-dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-legend {
+            gap: 6px;
+        }
+
+        .legend-item strong {
+            font-size: 15px;
+        }
+
+        .panel {
+            padding: 15px;
+            overflow-x: auto;
+        }
+
+        .stock-value-panel strong {
+            font-size: 22px;
+        }
+        /* Koyu tema - sipariş durum etiketleri */
+        html[data-sp-theme="dark"] .dashboard .status-beklemede {
+            background: #49391f;
+            color: #ffd18a;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .status-hazirlaniyor {
+            background: #1e3a66;
+            color: #93c5fd;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .status-tamamlandi {
+            background: #174332;
+            color: #86efac;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .status-iptal {
+            background: #4a282d;
+            color: #fca5a5;
+        }
+        /* Sipariş dağılımındaki metinler */
+        html[data-sp-theme="dark"] .dashboard .legend-item strong {
+            color: #f1f5fb;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .legend-label {
+            color: #b5c0d0;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .summary-item span {
+            color: #b5c0d0;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .summary-item strong {
+            color: #f1f5fb;
+        }
+        /* Tablo ve panel yazıları */
+        html[data-sp-theme="dark"] .dashboard .panel-title {
+            color: #f1f5fb;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .data-table td {
+            color: #d0d8e5;
+        }
+
+        html[data-sp-theme="dark"] .dashboard .data-table th {
+            color: #a0adbf;
+        }
+    }
+</style>
+
+<div class="dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Yönetim Paneli</h2>
+            <p>İşletmenizin stok ve sipariş durumuna genel bakış.</p>
+        </div>
+
+        <div class="dashboard-header-actions">
+            <a asp-controller="StokAnaliz" asp-action="Index" class="analysis-button">Akıllı Stok Analizi <span>→</span></a>
+            <div class="dashboard-date">
+                <span>📅</span>
+                @DateTime.Now.ToString("dd MMMM yyyy")
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Toplam Ürün</span>
+                <div class="stat-icon icon-blue">▣</div>
+            </div>
+            <div class="stat-value">@Model.ToplamUrun.ToString("N0")</div>
+            <div class="stat-description">Sistemde kayıtlı ürün çeşidi</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Toplam Stok</span>
+                <div class="stat-icon icon-green">▤</div>
+            </div>
+            <div class="stat-value">@Model.ToplamStok.ToString("N0")</div>
+            <div class="stat-description">Depodaki toplam ürün adedi</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Toplam Sipariş</span>
+                <div class="stat-icon icon-orange">▧</div>
+            </div>
+            <div class="stat-value">@Model.ToplamSiparis.ToString("N0")</div>
+            <div class="stat-description">Sistemde oluşturulan siparişler</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Toplam Müşteri</span>
+                <div class="stat-icon icon-purple">♙</div>
+            </div>
+            <div class="stat-value">@Model.ToplamMusteri.ToString("N0")</div>
+            <div class="stat-description">Kayıtlı müşteri sayısı</div>
+        </div>
+
+    </div>
+
+    <div class="stock-value-panel">
+        <div>
+            <span>Mevcut Stokların Toplam Değeri</span>
+            <strong>@Model.ToplamStokDegeri.ToString("N2") ₺</strong>
+        </div>
+        <div class="stock-value-icon">◈</div>
+    </div>
+
+    <div class="smart-dashboard-grid">
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Bugün Ne Yapmalıyım?</h3>
+                <span style="font-size:11px;color:#98a2b2;">Öncelik önerileri</span>
+            </div>
+
+            <div class="action-list">
+                @if (Model.KritikStokSayisi > 0)
+                {
+                    <a asp-controller="UrunYonetim" asp-action="Index" class="action-item">
+                        <span class="action-icon action-icon-red">!</span>
+                        <span class="action-copy">
+                            <strong>@Model.KritikStokSayisi ürünün stok seviyesi kritik</strong>
+                            <small>Kritik ürünleri incele, gerekiyorsa stok girişi planla.</small>
+                        </span>
+                        <span class="action-arrow">›</span>
+                    </a>
+                }
+
+                @if (Model.BekleyenSiparis > 0)
+                {
+                    <a asp-controller="SiparisYonetim" asp-action="Index" class="action-item">
+                        <span class="action-icon action-icon-orange">↗</span>
+                        <span class="action-copy">
+                            <strong>@Model.BekleyenSiparis sipariş beklemede</strong>
+                            <small>Bekleyen siparişleri kontrol et ve hazırlık durumunu güncelle.</small>
+                        </span>
+                        <span class="action-arrow">›</span>
+                    </a>
+                }
+
+                @if (Model.KritikStokSayisi == 0 && Model.BekleyenSiparis == 0)
+                {
+                    <div class="action-item">
+                        <span class="action-icon action-icon-green">✓</span>
+                        <span class="action-copy">
+                            <strong>Öncelikli bir uyarı bulunmuyor</strong>
+                            <small>Kritik stok veya bekleyen sipariş görünmüyor. Günlük takibe devam edebilirsin.</small>
+                        </span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Sipariş Dağılımı</h3>
+                <a asp-controller="SiparisYonetim" asp-action="Index" class="panel-link">Detaylar →</a>
+            </div>
+
+            <p class="chart-caption">Beklemede, hazırlanıyor ve tamamlandı durumundaki siparişler</p>
+
+            <div class="order-distribution" role="img" aria-label="Aktif sipariş durumlarının dağılımı">
+                <div class="distribution-segment distribution-pending" style="width:@(bekleyenOran.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"></div>
+                <div class="distribution-segment distribution-preparing" style="width:@(hazirlananOran.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"></div>
+                <div class="distribution-segment distribution-completed" style="width:@(tamamlananOran.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"></div>
+            </div>
+
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot distribution-pending"></span>Beklemede</div>
+                    <strong>@Model.BekleyenSiparis</strong>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot distribution-preparing"></span>Hazırlanıyor</div>
+                    <strong>@Model.HazirlananSiparis</strong>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-label"><span class="legend-dot distribution-completed"></span>Tamamlandı</div>
+                    <strong>@Model.TamamlananSiparis</strong>
+                </div>
+            </div>
+
+            <div class="risk-summary">
+                <div class="risk-summary-top">
+                    <span>Kritik stoktaki ürün oranı</span>
+                    <strong>@kritikStokOrani.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%</strong>
+                </div>
+                <div class="risk-track">
+                    <div class="risk-fill" style="width:@(kritikStokOrani.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3 class="panel-title">Sipariş Durumu</h3>
+            <a asp-controller="SiparisYonetim" asp-action="Index" class="panel-link">
+                Tüm Siparişler →
+            </a>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span>Beklemede</span>
+                <strong>@Model.BekleyenSiparis</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Hazırlanıyor</span>
+                <strong>@Model.HazirlananSiparis</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Tamamlandı</span>
+                <strong>@Model.TamamlananSiparis</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Son Siparişler</h3>
+                <a asp-controller="SiparisYonetim" asp-action="Index" class="panel-link">
+                    Tümünü Gör →
+                </a>
+            </div>
+
+            @if (Model.SonSiparisler.Any())
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SİPARİŞ</th>
+                            <th>MÜŞTERİ</th>
+                            <th>TARİH</th>
+                            <th>TUTAR</th>
+                            <th>DURUM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var siparis in Model.SonSiparisler)
+                        {
+                            var durumClass = siparis.Durum switch
+                            {
+                                "Beklemede" => "status-beklemede",
+                                "Hazırlanıyor" => "status-hazirlaniyor",
+                                "Tamamlandı" => "status-tamamlandi",
+                                "İptal Edildi" => "status-iptal",
+                                _ => "status-beklemede"
+                            };
+
+                            <tr>
+                                <td>
+                                    <a asp-controller="SiparisYonetim"
+                                       asp-action="Details"
+                                       asp-route-id="@siparis.SiparisId"
+                                       class="order-number">
+                                        #@siparis.SiparisId
+                                    </a>
+                                </td>
+                                <td>@siparis.MusteriAdi</td>
+                                <td>@siparis.SiparisTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@siparis.ToplamTutar.ToString("N2") ₺</td>
+                                <td>
+                                    <span class="status @durumClass">
+                                        @siparis.Durum
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">Henüz sipariş kaydı bulunmuyor.</div>
+            }
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Kritik Stok Uyarıları</h3>
+                <a asp-controller="UrunYonetim" asp-action="Index" class="panel-link">
+                    Ürünler →
+                </a>
+            </div>
+
+            <div class="stock-list">
+                @if (Model.KritikStokUrunleri.Any())
+                {
+                    @foreach (var urun in Model.KritikStokUrunleri)
+                    {
+                        <div class="stock-item">
+                            <div style="min-width:0;">
+                                <div class="stock-name">@urun.UrunAdi</div>
+                                <div class="stock-subtitle">Ürün no: #@urun.UrunId</div>
+                            </div>
+
+                            <div>
+                                <div class="stock-count">@urun.StokMiktari</div>
+                                @{
+                                    var stokPilYuzdesi = Math.Clamp(urun.StokMiktari * 20, 0, 100);
+                                }
+                                <div class="stock-battery">
+                                    <div class="stock-battery-track">
+                                        <div class="stock-battery-fill" style="width:@stokPilYuzdesi%;"></div>
+                                    </div>
+                                    <div class="stock-battery-label">5 adet kritik eşik</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        Kritik seviyede stok bulunmuyor.
+                    </div>
+                }
+            </div>
+
+            <div style="font-size:11px;color:#9aa4b4;margin-top:12px;">
+                Kritik seviye: 5 adet ve altı
+                · Toplam @Model.KritikStokSayisi ürün
+            </div>
+            <div class="smart-note">Stok pili mevcut miktarı 5 adetlik kritik eşikle karşılaştırır; tüketim hızına dayalı tükenme tahmini değildir.</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3 class="panel-title">Son Stok Hareketleri</h3>
+            <a asp-controller="StokYonetim" asp-action="Index" class="panel-link">
+                Tüm Hareketler →
+            </a>
+        </div>
+
+        @if (Model.SonStokHareketleri.Any())
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ÜRÜN</th>
+                        <th>İŞLEM</th>
+                        <th>MİKTAR</th>
+                        <th>İŞLEM NEDENİ</th>
+                        <th>SİPARİŞ</th>
+                        <th>TARİH</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hareket in Model.SonStokHareketleri)
+                    {
+                        <tr>
+                            <td>@hareket.UrunAdi</td>
+                            <td>
+                                @if (hareket.HareketTuru == "Giriş")
+                                {
+                                    <span class="movement-type movement-in">↑ Giriş</span>
+                                }
+                                else
+                                {
+                                    <span class="movement-type movement-out">↓ Çıkış</span>
+                                }
+                            </td>
+                            <td>@hareket.Miktar</td>
+                            <td>@hareket.IslemNedeni</td>
+                            <td>
+                                @if (hareket.SiparisId.HasValue)
+                                {
+                                    <a asp-controller="SiparisYonetim"
+                                       asp-action="Details"
+                                       asp-route-id="@hareket.SiparisId"
+                                       class="order-number">
+                                        #@hareket.SiparisId
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>@hareket.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">Henüz stok hareketi bulunmuyor.</div>
+        }
+    </div>
+
+</div>

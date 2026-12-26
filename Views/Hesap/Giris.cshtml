@@ -1,0 +1,249 @@
+@model StokSiparisYonetim.Api.ViewModels.GirisViewModel
+
+@{
+    ViewData["Title"] = "Kullanýcý Giriþi";
+}
+
+<style>
+    .giris-kapsayici {
+        width: 100%;
+        max-width: 480px;
+        margin: 25px auto;
+    }
+
+    .giris-karti {
+        background: #ffffff;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 8px 28px rgba(25, 45, 75, .06);
+    }
+
+    .giris-baslik {
+        margin-bottom: 25px;
+    }
+
+        .giris-baslik h2 {
+            color: #1d2b40;
+            font-size: 23px;
+            font-weight: 750;
+            margin: 0 0 8px;
+        }
+
+        .giris-baslik p {
+            color: #8792a3;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+    .giris-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .giris-alan {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+        .giris-alan label {
+            color: #344258;
+            font-size: 13px;
+            font-weight: 650;
+            margin: 0;
+        }
+
+        .giris-alan input {
+            width: 100%;
+            height: 45px;
+            box-sizing: border-box;
+            border: 1px solid #e1e7ef;
+            border-radius: 9px;
+            padding: 0 13px;
+            background: #f8faff;
+            color: #26344c;
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+            .giris-alan input:focus {
+                border-color: #3478df;
+                box-shadow: 0 0 0 3px rgba(52, 120, 223, .10);
+                background: #ffffff;
+            }
+
+    .giris-hatirla {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        margin-top: -2px;
+    }
+
+        .giris-hatirla input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            flex: 0 0 15px;
+            accent-color: #2864e8;
+            cursor: pointer;
+        }
+
+        .giris-hatirla label {
+            color: #657289;
+            font-size: 12px;
+            cursor: pointer;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+    .giris-submit {
+        width: 100%;
+        min-height: 44px;
+        border: 0;
+        border-radius: 9px;
+        background: #2864e8;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+        .giris-submit:hover {
+            background: #1e55cf;
+        }
+
+    .giris-kayit {
+        text-align: center;
+        color: #8792a3;
+        font-size: 12px;
+        margin: 2px 0 0;
+    }
+
+        .giris-kayit a {
+            color: #2864e8;
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+            .giris-kayit a:hover {
+                text-decoration: underline;
+            }
+
+    .giris-hata {
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    .giris-form .dogrulama-ozeti:empty {
+        display: none;
+    }
+
+    .giris-form .dogrulama-ozeti:not(:empty) {
+        color: #dc3545;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    /* Koyu tema */
+    html[data-sp-theme="dark"] .giris-karti {
+        background: #182438;
+        border-color: #2a3a53;
+        color: #e7edf6;
+    }
+
+    html[data-sp-theme="dark"] .giris-baslik h2,
+    html[data-sp-theme="dark"] .giris-alan label {
+        color: #e7edf6;
+    }
+
+    html[data-sp-theme="dark"] .giris-baslik p,
+    html[data-sp-theme="dark"] .giris-kayit,
+    html[data-sp-theme="dark"] .giris-hatirla label {
+        color: #aab7ca;
+    }
+
+    html[data-sp-theme="dark"] .giris-alan input {
+        background: #101b2d;
+        border-color: #34455f;
+        color: #e7edf6;
+    }
+
+        html[data-sp-theme="dark"] .giris-alan input:focus {
+            background: #142137;
+            border-color: #5793f5;
+        }
+
+    @@media (max-width: 600px) {
+        .giris-kapsayici {
+            margin: 8px auto;
+        }
+
+        .giris-karti {
+            padding: 23px 18px;
+        }
+
+        .giris-baslik h2 {
+            font-size: 20px;
+        }
+    }
+</style>
+
+<div class="giris-kapsayici">
+    <div class="giris-karti">
+
+        <div class="giris-baslik">
+            <h2>StokPro'ya Giriþ Yap</h2>
+            <p>Yönetim paneline eriþmek için hesabýnýzla giriþ yapýn.</p>
+        </div>
+
+        <form asp-action="Giris" method="post" class="giris-form">
+
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div asp-validation-summary="All"
+                 class="dogrulama-ozeti"></div>
+
+            <div class="giris-alan">
+                <label asp-for="Email">E-posta</label>
+                <input asp-for="Email"
+                       type="email"
+                       placeholder="ornek@mail.com"
+                       autocomplete="username" />
+                <span asp-validation-for="Email"
+                      class="giris-hata"></span>
+            </div>
+
+            <div class="giris-alan">
+                <label asp-for="Sifre">Þifre</label>
+                <input asp-for="Sifre"
+                       type="password"
+                       placeholder="Þifrenizi giriniz"
+                       autocomplete="current-password" />
+                <span asp-validation-for="Sifre"
+                      class="giris-hata"></span>
+            </div>
+
+            <div class="giris-hatirla">
+                <input asp-for="BeniHatirla" type="checkbox" />
+                <label asp-for="BeniHatirla">Beni hatýrla</label>
+            </div>
+
+            <button type="submit" class="giris-submit">
+                Giriþ Yap
+            </button>
+
+            <p class="giris-kayit">
+                Hesabýnýz yok mu?
+                <a asp-action="Kayit">Kayýt Ol</a>
+            </p>
+
+        </form>
+    </div>
+</div>

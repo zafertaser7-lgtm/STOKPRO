@@ -1,0 +1,397 @@
+﻿@model List<StokSiparisYonetim.Api.Models.UrunModeli>
+
+@{
+    ViewData["Title"] = "Ürün Modeli Yönetimi";
+}
+
+<style>
+    .model-sayfa {
+        padding: 24px;
+    }
+
+    .model-baslik {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .model-baslik h2 {
+            font-weight: 700;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .model-baslik p {
+            color: #64748b;
+            margin: 6px 0 0;
+        }
+
+    .model-kart {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    }
+
+    .model-kart-baslik {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 18px;
+    }
+
+    .model-form label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 7px;
+    }
+
+    .model-form .form-control,
+    .model-form .form-select {
+        min-height: 43px;
+        border-radius: 8px;
+        border-color: #cbd5e1;
+    }
+
+        .model-form .form-control:focus,
+        .model-form .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+        }
+
+    .model-tablo {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .model-tablo thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .model-tablo tbody td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+
+        .model-tablo tbody tr:hover {
+            background: #f8fafc;
+        }
+
+    .model-etiket {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .model-islem {
+        display: flex;
+        gap: 7px;
+        justify-content: flex-end;
+    }
+
+        .model-islem button {
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+    .model-arama {
+        max-width: 300px;
+        min-height: 40px;
+        border-radius: 8px;
+    }
+
+    .model-bos {
+        text-align: center;
+        padding: 45px 15px !important;
+        color: #94a3b8 !important;
+    }
+
+    .model-uyari {
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 768px) {
+        .model-sayfa {
+            padding: 12px;
+        }
+
+        .model-tablo-alan {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="model-sayfa">
+
+    <div class="model-baslik">
+        <div>
+            <h2>Ürün Modeli Yönetimi</h2>
+            <p>Marka ve kategorilere bağlı ürün modellerini yönetin.</p>
+        </div>
+
+        <div>
+            <span class="model-etiket">
+                Toplam @Model.Count model
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success model-uyari">
+            @TempData["Basari"]
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger model-uyari">
+            @TempData["Hata"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger model-uyari">
+            <strong>İşlem gerçekleştirilemedi.</strong>
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <div class="model-kart">
+        <div class="model-kart-baslik" id="formBaslik">
+            Yeni Ürün Modeli Ekle
+        </div>
+
+        <form asp-controller="UrunModeliYonetim"
+              asp-action="Kaydet"
+              method="post"
+              class="model-form"
+              id="modelForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="Id" id="modelId" value="0" />
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label for="kategoriId">Kategori</label>
+                    <select name="KategoriId" id="kategoriId" class="form-select" required>
+                        <option value="">Kategori seçin</option>
+                        @foreach (var kategori in (IEnumerable<Kategori>)ViewBag.Kategoriler)
+                        {
+                            <option value="@kategori.Id">@kategori.KategoriAdi</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="markaId">Marka</label>
+                    <select name="MarkaId" id="markaId" class="form-select" required>
+                        <option value="">Marka seçin</option>
+                        @foreach (var marka in (IEnumerable<Marka>)ViewBag.Markalar)
+                        {
+                            <option value="@marka.Id">@marka.MarkaAdi</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="modelAdi">Model Adı</label>
+                    <input type="text"
+                           name="ModelAdi"
+                           id="modelAdi"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Örn. iPhone 17 Pro Max"
+                           required />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary w-100" id="kaydetButonu">
+                        Kaydet
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="iptalButonu"
+                            style="display:none;">
+                        İptal
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="model-kart">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div class="model-kart-baslik mb-0">
+                Kayıtlı Ürün Modelleri
+            </div>
+
+            <input type="text"
+                   id="modelArama"
+                   class="form-control model-arama"
+                   placeholder="Model, marka veya kategori ara..." />
+        </div>
+
+        <div class="model-tablo-alan">
+            <table class="model-tablo">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">No</th>
+                        <th>Model Adı</th>
+                        <th>Marka</th>
+                        <th>Kategori</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody id="modelTablo">
+                    @if (Model.Any())
+                    {
+                        @foreach (var urunModeli in Model)
+                        {
+                            <tr>
+                                <td>#@urunModeli.Id</td>
+
+                                <td>
+                                    <strong>@urunModeli.ModelAdi</strong>
+                                </td>
+
+                                <td>@urunModeli.Marka?.MarkaAdi</td>
+
+                                <td>
+                                    <span class="model-etiket">
+                                        @urunModeli.Kategori?.KategoriAdi
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="model-islem">
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary duzenleButonu"
+                                                data-id="@urunModeli.Id"
+                                                data-model="@urunModeli.ModelAdi"
+                                                data-marka="@urunModeli.MarkaId"
+                                                data-kategori="@urunModeli.KategoriId">
+                                            Düzenle
+                                        </button>
+
+                                        <form asp-controller="UrunModeliYonetim"
+                                              asp-action="Sil"
+                                              method="post"
+                                              onsubmit="return confirm('Bu modeli silmek istediğinize emin misiniz?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="id" value="@urunModeli.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Sil
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="model-bos">
+                                Henüz kayıtlı ürün modeli bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById("modelForm");
+        const modelId = document.getElementById("modelId");
+        const modelAdi = document.getElementById("modelAdi");
+        const markaId = document.getElementById("markaId");
+        const kategoriId = document.getElementById("kategoriId");
+        const formBaslik = document.getElementById("formBaslik");
+        const kaydetButonu = document.getElementById("kaydetButonu");
+        const iptalButonu = document.getElementById("iptalButonu");
+        const arama = document.getElementById("modelArama");
+
+        document.querySelectorAll(".duzenleButonu").forEach(function (buton) {
+
+            buton.addEventListener("click", function () {
+
+                modelId.value = this.dataset.id;
+                modelAdi.value = this.dataset.model;
+                markaId.value = this.dataset.marka;
+                kategoriId.value = this.dataset.kategori;
+
+                formBaslik.textContent = "Ürün Modelini Düzenle";
+                kaydetButonu.textContent = "Güncelle";
+                iptalButonu.style.display = "inline-block";
+
+                form.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+                modelAdi.focus();
+            });
+        });
+
+        iptalButonu.addEventListener("click", function () {
+            form.reset();
+            modelId.value = "0";
+            formBaslik.textContent = "Yeni Ürün Modeli Ekle";
+            kaydetButonu.textContent = "Kaydet";
+            iptalButonu.style.display = "none";
+        });
+
+        arama.addEventListener("input", function () {
+
+            const aranan = this.value.toLocaleLowerCase("tr-TR");
+
+            document.querySelectorAll("#modelTablo tr").forEach(function (satir) {
+
+                const metin = satir.textContent.toLocaleLowerCase("tr-TR");
+
+                satir.style.display = metin.includes(aranan) ? "" : "none";
+            });
+        });
+
+    });
+</script>

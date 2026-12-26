@@ -1,0 +1,66 @@
+﻿@model StokSiparisYonetim.Api.Models.Musteri
+
+@{
+    ViewData["Title"] = "Müşteri Düzenle";
+}
+
+<div class="sayfa-ust">
+    <div>
+        <h2>Müşteri Düzenle</h2>
+        <p>Kayıtlı müşterinin bilgilerini güncelleyin.</p>
+    </div>
+</div>
+
+<div class="liste-karti">
+    <form asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="urun-formu">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All"
+             class="dogrulama-ozeti"></div>
+
+        <div class="form-grup">
+            <label asp-for="AdSoyad">Ad Soyad</label>
+            <input asp-for="AdSoyad" type="text" />
+            <span asp-validation-for="AdSoyad"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-iki-kolon">
+            <div class="form-grup">
+                <label asp-for="Telefon">Telefon</label>
+                <input asp-for="Telefon" type="tel" />
+                <span asp-validation-for="Telefon"
+                      class="dogrulama-mesaji"></span>
+            </div>
+
+            <div class="form-grup">
+                <label asp-for="Email">E-posta</label>
+                <input asp-for="Email" type="email" />
+                <span asp-validation-for="Email"
+                      class="dogrulama-mesaji"></span>
+            </div>
+        </div>
+
+        <div class="form-grup">
+            <label asp-for="Adres">Adres</label>
+            <textarea asp-for="Adres" rows="4"></textarea>
+            <span asp-validation-for="Adres"
+                  class="dogrulama-mesaji"></span>
+        </div>
+
+        <div class="form-alt">
+            <a asp-action="Index" class="temizle-buton">
+                Vazgeç
+            </a>
+
+            <button type="submit" class="ana-buton">
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+
+    </form>
+</div>

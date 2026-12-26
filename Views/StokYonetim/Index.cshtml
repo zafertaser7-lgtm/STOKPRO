@@ -1,0 +1,498 @@
+﻿@model List<StokSiparisYonetim.Api.Models.StokHareketi>
+
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+}
+
+<style>
+    .stok-sayfa {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .stok-baslik {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+        .stok-baslik h2 {
+            margin: 0 0 6px;
+            font-size: 23px;
+            color: #172033;
+        }
+
+        .stok-baslik p {
+            margin: 0;
+            color: #7b8495;
+            font-size: 14px;
+        }
+
+    .stok-yeni-buton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+        .stok-yeni-buton:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+    .stok-ozet {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .stok-kart {
+        background: white;
+        border: 1px solid #e9edf3;
+        border-radius: 13px;
+        padding: 19px;
+    }
+
+        .stok-kart span {
+            color: #7b8495;
+            font-size: 13px;
+        }
+
+        .stok-kart strong {
+            display: block;
+            margin-top: 9px;
+            font-size: 25px;
+            color: #172033;
+        }
+
+    .stok-filtre {
+        background: white;
+        border: 1px solid #e9edf3;
+        border-radius: 13px;
+        padding: 19px;
+    }
+
+        .stok-filtre h3 {
+            margin: 0 0 16px;
+            font-size: 15px;
+            color: #263247;
+        }
+
+    .filtre-alani {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+        .filtre-alani label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #647084;
+            margin-bottom: 7px;
+        }
+
+        .filtre-alani input,
+        .filtre-alani select {
+            width: 100%;
+            height: 41px;
+            padding: 0 11px;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            background: white;
+            color: #263247;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+            .filtre-alani input:focus,
+            .filtre-alani select:focus {
+                border-color: #2563eb;
+            }
+
+    .filtre-butonlari {
+        display: flex;
+        gap: 7px;
+    }
+
+    .filtre-uygula,
+    .filtre-temizle {
+        height: 41px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .filtre-uygula {
+        background: #2563eb;
+        color: white;
+    }
+
+    .filtre-temizle {
+        background: #f0f2f6;
+        color: #536074;
+    }
+
+    .stok-tablo-kart {
+        background: white;
+        border: 1px solid #e9edf3;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .tablo-ust {
+        padding: 18px 20px;
+        border-bottom: 1px solid #edf0f5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .tablo-ust h3 {
+            margin: 0;
+            font-size: 15px;
+            color: #263247;
+        }
+
+        .tablo-ust span {
+            font-size: 12px;
+            color: #7b8495;
+        }
+
+    .stok-tablo {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+        .stok-tablo th {
+            background: #f8fafc;
+            color: #758094;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: left;
+            padding: 13px 16px;
+            white-space: nowrap;
+        }
+
+        .stok-tablo td {
+            padding: 15px 16px;
+            border-top: 1px solid #edf0f5;
+            color: #39465a;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .stok-tablo tr:hover td {
+            background: #fafcff;
+        }
+
+    .urun-adi {
+        font-weight: 600;
+        color: #202c40;
+    }
+
+    .hareket-etiket {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .hareket-giris {
+        background: #e7f8ef;
+        color: #16834a;
+    }
+
+    .hareket-cikis {
+        background: #fff0ed;
+        color: #d64c3d;
+    }
+
+    .stok-deger {
+        font-weight: 600;
+        color: #263247;
+    }
+
+    .siparis-link {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .siparis-link:hover {
+            text-decoration: underline;
+        }
+
+    .siparis-yok {
+        color: #9aa3b1;
+    }
+
+    .stok-bos {
+        padding: 55px 20px;
+        text-align: center;
+        color: #7b8495;
+    }
+
+        .stok-bos strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #344054;
+            font-size: 16px;
+        }
+
+        .stok-bos p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+    @@media(max-width: 1000px) {
+        .filtre-alani {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media(max-width: 650px) {
+        .stok-ozet {
+            grid-template-columns: 1fr;
+        }
+
+        .filtre-alani {
+            grid-template-columns: 1fr;
+        }
+
+        .stok-baslik {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .stok-yeni-buton {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="stok-sayfa">
+
+    <div class="stok-baslik">
+        <div>
+            <h2>Stok Hareketleri</h2>
+            <p>İşletmenizde gerçekleşen tüm stok giriş ve çıkışlarını takip edin.</p>
+        </div>
+
+        <a asp-controller="StokYonetim"
+           asp-action="Create"
+           class="stok-yeni-buton">
+            + Yeni Stok İşlemi
+        </a>
+    </div>
+
+    <div class="stok-ozet">
+        <div class="stok-kart">
+            <span>Listelenen Hareket</span>
+            <strong>@ViewBag.ToplamKayit</strong>
+        </div>
+
+        <div class="stok-kart">
+            <span>Toplam Stok Girişi</span>
+            <strong style="color:#16834a">
+                @ViewBag.ToplamGiris
+            </strong>
+        </div>
+
+        <div class="stok-kart">
+            <span>Toplam Stok Çıkışı</span>
+            <strong style="color:#d64c3d">
+                @ViewBag.ToplamCikis
+            </strong>
+        </div>
+    </div>
+
+    <div class="stok-filtre">
+        <h3>Hareket Ara ve Filtrele</h3>
+
+        <form asp-controller="StokYonetim"
+              asp-action="Index"
+              method="get">
+
+            <div class="filtre-alani">
+
+                <div>
+                    <label>Ürün adı veya sipariş numarası</label>
+                    <input type="text"
+                           name="arama"
+                           value="@ViewBag.Arama"
+                           placeholder="Örn: Lenovo veya 12" />
+                </div>
+
+                <div>
+                    <label>Hareket Türü</label>
+                    <select name="hareketTuru">
+                        <option value="">Tüm Hareketler</option>
+                        <option value="Giriş"
+                                selected="@(ViewBag.HareketTuru == "Giriş")">
+                            Stok Girişi
+                        </option>
+                        <option value="Çıkış"
+                                selected="@(ViewBag.HareketTuru == "Çıkış")">
+                            Stok Çıkışı
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Başlangıç Tarihi</label>
+                    <input type="date"
+                           name="baslangicTarihi"
+                           value="@ViewBag.BaslangicTarihi" />
+                </div>
+
+                <div>
+                    <label>Bitiş Tarihi</label>
+                    <input type="date"
+                           name="bitisTarihi"
+                           value="@ViewBag.BitisTarihi" />
+                </div>
+
+                <div class="filtre-butonlari">
+                    <button type="submit" class="filtre-uygula">
+                        Filtrele
+                    </button>
+
+                    <a asp-controller="StokYonetim"
+                       asp-action="Index"
+                       class="filtre-temizle">
+                        Temizle
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="stok-tablo-kart">
+
+        <div class="tablo-ust">
+            <h3>İşlem Geçmişi</h3>
+            <span>@Model.Count kayıt</span>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div style="overflow-x:auto">
+                <table class="stok-tablo">
+                    <thead>
+                        <tr>
+                            <th>ÜRÜN</th>
+                            <th>İŞLEM TÜRÜ</th>
+                            <th>MİKTAR</th>
+                            <th>ÖNCEKİ STOK</th>
+                            <th>SONRAKİ STOK</th>
+                            <th>İŞLEM NEDENİ</th>
+                            <th>SİPARİŞ</th>
+                            <th>TARİH</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var hareket in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="urun-adi">
+                                        @(hareket.Urun?.UrunAdi ?? "Ürün bulunamadı")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (hareket.HareketTuru == "Giriş")
+                                    {
+                                        <span class="hareket-etiket hareket-giris">
+                                            ↑ Giriş
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="hareket-etiket hareket-cikis">
+                                            ↓ Çıkış
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <strong>@hareket.Miktar</strong>
+                                </td>
+
+                                <td>
+                                    <span class="stok-deger">
+                                        @hareket.OncekiStok
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="stok-deger">
+                                        @hareket.SonrakiStok
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @hareket.IslemNedeni
+                                </td>
+
+                                <td>
+                                    @if (hareket.SiparisId.HasValue)
+                                    {
+                                        <a asp-controller="SiparisYonetim"
+                                           asp-action="Details"
+                                           asp-route-id="@hareket.SiparisId"
+                                           class="siparis-link">
+                                            #@hareket.SiparisId
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="siparis-yok">—</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @hareket.IslemTarihi.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="stok-bos">
+                <strong>Hareket bulunamadı</strong>
+                <p>Seçtiğiniz filtrelere uygun stok hareketi bulunmuyor.</p>
+            </div>
+        }
+
+    </div>
+
+</div>

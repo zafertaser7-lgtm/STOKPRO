@@ -1,0 +1,392 @@
+﻿
+<style>
+    /* TEMA BUTONU */
+    #sp-theme-toggle {
+        position: fixed;
+        right: 20px;
+        bottom: 26px;
+        z-index: 1040;
+        border: 1px solid #dbe2ec;
+        border-radius: 12px;
+        background: #fff;
+        color: #26344c;
+        padding: 10px 13px;
+        box-shadow: 0 8px 24px rgba(20,35,60,.13);
+        font-size: 12px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    /* GENEL KOYU TEMA */
+    html[data-sp-theme="dark"] body {
+        background: #101827 !important;
+        color: #e7edf6 !important;
+    }
+
+    html[data-sp-theme="dark"] .ana-alan,
+    html[data-sp-theme="dark"] .sayfa-icerik {
+        background: #101827 !important;
+        color: #e7edf6 !important;
+    }
+
+    /* ÜST MENÜ */
+    html[data-sp-theme="dark"] .ust-menu {
+        background: #182438 !important;
+        border-color: #2a3a53 !important;
+        color: #e7edf6 !important;
+    }
+
+    html[data-sp-theme="dark"] .sayfa-baslik h1,
+    html[data-sp-theme="dark"] .sayfa-baslik p,
+    html[data-sp-theme="dark"] .kullanici-bilgi strong,
+    html[data-sp-theme="dark"] .kullanici-bilgi span {
+        color: #e7edf6 !important;
+    }
+
+    /* MENÜ */
+    html[data-sp-theme="dark"] .menu-baslik {
+        color: #91a4bf !important;
+    }
+
+    html[data-sp-theme="dark"] .menu-link {
+        color: #cbd7e8 !important;
+    }
+
+        html[data-sp-theme="dark"] .menu-link:hover,
+        html[data-sp-theme="dark"] .menu-link.aktif {
+            color: #ffffff !important;
+        }
+
+    /* GENEL KARTLAR */
+    html[data-sp-theme="dark"] .panel,
+    html[data-sp-theme="dark"] .stat-card,
+    html[data-sp-theme="dark"] .analysis-panel,
+    html[data-sp-theme="dark"] .analysis-card,
+    html[data-sp-theme="dark"] .timeline-card,
+    html[data-sp-theme="dark"] .journey-card,
+    html[data-sp-theme="dark"] .warehouse-card,
+    html[data-sp-theme="dark"] .warehouse-form,
+    html[data-sp-theme="dark"] .qr-page,
+    html[data-sp-theme="dark"] .timeline-stock,
+    html[data-sp-theme="dark"] .liste-karti,
+    html[data-sp-theme="dark"] .modal-content,
+    html[data-sp-theme="dark"] .dropdown-menu {
+        background: #182438 !important;
+        border-color: #2a3a53 !important;
+        color: #e7edf6 !important;
+    }
+
+        /* GENEL BAŞLIKLAR */
+        html[data-sp-theme="dark"] .panel-title,
+        html[data-sp-theme="dark"] .stat-value,
+        html[data-sp-theme="dark"] .timeline-card-head strong,
+        html[data-sp-theme="dark"] .journey-head h2,
+        html[data-sp-theme="dark"] .warehouse-head h2,
+        html[data-sp-theme="dark"] .analysis-panel h3 {
+            color: #e7edf6 !important;
+        }
+
+    /* GENEL METİNLER */
+    html[data-sp-theme="dark"] .ana-alan h1,
+    html[data-sp-theme="dark"] .ana-alan h2,
+    html[data-sp-theme="dark"] .ana-alan h3,
+    html[data-sp-theme="dark"] .ana-alan h4,
+    html[data-sp-theme="dark"] .ana-alan h5,
+    html[data-sp-theme="dark"] .ana-alan h6 {
+        color: #e7edf6 !important;
+    }
+
+    html[data-sp-theme="dark"] .ana-alan p,
+    html[data-sp-theme="dark"] .ana-alan label,
+    html[data-sp-theme="dark"] .ana-alan .form-label {
+        color: #cbd7e8 !important;
+    }
+
+    html[data-sp-theme="dark"] .text-dark,
+    html[data-sp-theme="dark"] .text-body,
+    html[data-sp-theme="dark"] .text-secondary {
+        color: #cbd7e8 !important;
+    }
+
+    html[data-sp-theme="dark"] .text-muted,
+    html[data-sp-theme="dark"] small,
+    html[data-sp-theme="dark"] .form-text {
+        color: #aab7ca !important;
+    }
+
+    /* FORM ELEMANLARI */
+    html[data-sp-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    html[data-sp-theme="dark"] textarea,
+    html[data-sp-theme="dark"] select,
+    html[data-sp-theme="dark"] .form-control,
+    html[data-sp-theme="dark"] .form-select {
+        background-color: #101b2d !important;
+        border-color: #34455f !important;
+        color: #e7edf6 !important;
+    }
+
+        html[data-sp-theme="dark"] input::placeholder,
+        html[data-sp-theme="dark"] textarea::placeholder {
+            color: #8796ad !important;
+        }
+
+        html[data-sp-theme="dark"] input:focus,
+        html[data-sp-theme="dark"] textarea:focus,
+        html[data-sp-theme="dark"] select:focus {
+            border-color: #5793f5 !important;
+            box-shadow: 0 0 0 3px rgba(87,147,245,.12) !important;
+        }
+
+    /* STOK HAREKETLERİ - ÖZEL KARTLAR */
+    html[data-sp-theme="dark"] .stok-kart,
+    html[data-sp-theme="dark"] .stok-filtre,
+    html[data-sp-theme="dark"] .stok-tablo-kart {
+        background: #182438 !important;
+        border-color: #2a3a53 !important;
+        color: #e7edf6 !important;
+    }
+
+    /* STOK SAYFASI BAŞLIĞI */
+    html[data-sp-theme="dark"] .stok-baslik h2 {
+        color: #e7edf6 !important;
+    }
+
+    html[data-sp-theme="dark"] .stok-baslik p {
+        color: #aab7ca !important;
+    }
+
+    /* ÖZET KARTLARI */
+    html[data-sp-theme="dark"] .stok-kart span {
+        color: #aab7ca !important;
+    }
+
+    html[data-sp-theme="dark"] .stok-kart strong {
+        color: #e7edf6 !important;
+    }
+
+    /* Filtre paneli */
+    html[data-sp-theme="dark"] .stok-filtre h3 {
+        color: #e7edf6 !important;
+    }
+
+    html[data-sp-theme="dark"] .filtre-alani label {
+        color: #cbd7e8 !important;
+    }
+
+    html[data-sp-theme="dark"] .filtre-alani input,
+    html[data-sp-theme="dark"] .filtre-alani select {
+        background: #101b2d !important;
+        color: #e7edf6 !important;
+        border-color: #34455f !important;
+    }
+
+    html[data-sp-theme="dark"] .filtre-temizle {
+        background: #2a3a53 !important;
+        color: #e7edf6 !important;
+    }
+
+    /* İŞLEM GEÇMİŞİ BAŞLIĞI */
+    html[data-sp-theme="dark"] .tablo-ust {
+        background: #182438 !important;
+        border-color: #34455f !important;
+    }
+
+        html[data-sp-theme="dark"] .tablo-ust h3 {
+            color: #e7edf6 !important;
+        }
+
+        html[data-sp-theme="dark"] .tablo-ust span {
+            color: #aab7ca !important;
+        }
+
+    /* STOK TABLOSU */
+    html[data-sp-theme="dark"] .stok-tablo th {
+        background: #202f46 !important;
+        color: #cbd7e8 !important;
+        border-color: #34455f !important;
+    }
+
+    html[data-sp-theme="dark"] .stok-tablo td {
+        background: #182438 !important;
+        color: #dce6f4 !important;
+        border-color: #2b3a51 !important;
+    }
+
+    html[data-sp-theme="dark"] .stok-tablo tr:hover td {
+        background: #22334c !important;
+        color: #ffffff !important;
+    }
+
+    /* ÜRÜN ADLARI VE STOK DEĞERLERİ */
+    html[data-sp-theme="dark"] .urun-adi,
+    html[data-sp-theme="dark"] .stok-deger {
+        color: #e7edf6 !important;
+    }
+
+    /* GİRİŞ VE ÇIKIŞ ROZETLERİ */
+    html[data-sp-theme="dark"] .hareket-giris {
+        background: #173d30 !important;
+        color: #86efac !important;
+    }
+
+    html[data-sp-theme="dark"] .hareket-cikis {
+        background: #482824 !important;
+        color: #fca5a5 !important;
+    }
+
+    /* SİPARİŞ LİNKİ */
+    html[data-sp-theme="dark"] .siparis-link {
+        color: #91baff !important;
+    }
+
+    html[data-sp-theme="dark"] .siparis-yok {
+        color: #8796ad !important;
+    }
+
+    /* BOŞ TABLO MESAJI */
+    html[data-sp-theme="dark"] .stok-bos {
+        background: #182438 !important;
+        color: #aab7ca !important;
+    }
+
+        html[data-sp-theme="dark"] .stok-bos strong {
+            color: #e7edf6 !important;
+        }
+
+        html[data-sp-theme="dark"] .stok-bos p {
+            color: #aab7ca !important;
+        }
+
+    /* DİĞER TABLOLAR */
+    html[data-sp-theme="dark"] table,
+    html[data-sp-theme="dark"] .data-table,
+    html[data-sp-theme="dark"] .analysis-table,
+    html[data-sp-theme="dark"] .warehouse-table {
+        color: #dce6f4 !important;
+        border-color: #2b3a51 !important;
+    }
+
+        html[data-sp-theme="dark"] table th,
+        html[data-sp-theme="dark"] .data-table th,
+        html[data-sp-theme="dark"] .analysis-table th,
+        html[data-sp-theme="dark"] .warehouse-table th {
+            background: #202f46 !important;
+            color: #cbd7e8 !important;
+            border-color: #34455f !important;
+        }
+
+        html[data-sp-theme="dark"] table td,
+        html[data-sp-theme="dark"] .data-table td,
+        html[data-sp-theme="dark"] .analysis-table td,
+        html[data-sp-theme="dark"] .warehouse-table td {
+            color: #dce6f4 !important;
+            border-color: #2b3a51 !important;
+        }
+
+            /* TABLOLARDAKİ İSİMLER */
+            html[data-sp-theme="dark"] table td strong,
+            html[data-sp-theme="dark"] table td b,
+            html[data-sp-theme="dark"] .data-table td strong,
+            html[data-sp-theme="dark"] .data-table td b {
+                color: #e7edf6 !important;
+            }
+
+            /* TABLOLARDAKİ BAĞLANTILAR */
+            html[data-sp-theme="dark"] table td a:not(.btn),
+            html[data-sp-theme="dark"] .data-table td a:not(.btn),
+            html[data-sp-theme="dark"] .analysis-table td a:not(.btn) {
+                color: #91baff !important;
+            }
+
+    /* BİLGİ KUTULARI */
+    html[data-sp-theme="dark"] .summary-item,
+    html[data-sp-theme="dark"] .journey-meta div,
+    html[data-sp-theme="dark"] .journey-note {
+        background: #202f46 !important;
+        border-color: #33445f !important;
+        color: #d2dbea !important;
+    }
+
+    /* AÇILIR MENÜLER */
+    html[data-sp-theme="dark"] .dropdown-item {
+        color: #dce6f4 !important;
+    }
+
+        html[data-sp-theme="dark"] .dropdown-item:hover {
+            background: #263852 !important;
+            color: #ffffff !important;
+        }
+
+    /* LİSTE */
+    html[data-sp-theme="dark"] .list-group-item {
+        background: #182438 !important;
+        border-color: #34455f !important;
+        color: #dce6f4 !important;
+    }
+
+    /* MODAL */
+    html[data-sp-theme="dark"] .modal-header,
+    html[data-sp-theme="dark"] .modal-footer {
+        border-color: #34455f !important;
+    }
+
+    html[data-sp-theme="dark"] .modal-title {
+        color: #e7edf6 !important;
+    }
+
+    /* ALT BİLGİ */
+    html[data-sp-theme="dark"] .alt-bilgi {
+        background: #101827 !important;
+        border-color: #2a3a53 !important;
+        color: #aab7ca !important;
+    }
+
+    /* TEMA BUTONU */
+    html[data-sp-theme="dark"] #sp-theme-toggle {
+        background: #253751;
+        border-color: #425571;
+        color: #fff;
+    }
+</style>
+
+<button id="sp-theme-toggle" type="button" aria-label="Tema değiştir">
+    🌙 Koyu Tema
+</button>
+
+<script>
+    (() => {
+        const key = 'stokpro-theme';
+        const button = document.getElementById('sp-theme-toggle');
+        const root = document.documentElement;
+
+        function apply(theme) {
+            root.setAttribute('data-sp-theme', theme);
+
+            if (button) {
+                button.textContent =
+                    theme === 'dark' ? '☀️ Açık Tema' : '🌙 Koyu Tema';
+            }
+        }
+
+        let saved = 'light';
+
+        try {
+            saved = localStorage.getItem(key) || 'light';
+        } catch { }
+
+        apply(saved === 'dark' ? 'dark' : 'light');
+
+        button?.addEventListener('click', () => {
+            const next =
+                root.getAttribute('data-sp-theme') === 'dark'
+                    ? 'light'
+                    : 'dark';
+
+            apply(next);
+
+            try {
+                localStorage.setItem(key, next);
+            } catch { }
+        });
+    })();
+</script>
